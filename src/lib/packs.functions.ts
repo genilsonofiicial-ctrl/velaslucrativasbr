@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import { billingEnvironment } from "@/lib/billing";
 
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { EMAIL_LINK_DAYS, PACK_LICENSE, canAccessPack, emailLimitError, type Plan } from "@/lib/pack-rules";
@@ -17,7 +18,9 @@ async function loadPack(ctx: Ctx, packId: string) {
     supabaseAdmin.from("profiles").select("email, plan, marketing_consent").eq("id", ctx.userId).maybeSingle(),
   ]);
   if (pack.error || !pack.data || !pack.data.is_active) throw new Error("Pack não encontrado.");
-  const plan = (profile.data?.plan as Plan | undefined) ?? "free";
+  const { data: paid, error: accessError } = await supabaseAdmin.rpc("has_paid_access", { _user_id: ctx.userId, _env: billingEnvironment() });
+  if (accessError) throw new Error("Não foi possível consultar seu acesso.");
+  const plan: Plan = paid ? "pro" : "free";
   if (!canAccessPack(pack.data.is_premium, plan)) throw new Error("PREMIUM_LOCKED");
   const images = (pack.data.template_images ?? [])
     .filter((i) => i.is_active)
@@ -48,7 +51,8 @@ export const getPackImageUrls = createServerFn({ method: "POST" })
   )
   .handler(async ({ data, context }) => {
     const { supabaseAdmin, pack, images } = await loadPack(context as Ctx, data.packId);
-    const chosen = data.imageIds ? images.filter((i) => data.imageIds!.includes(i.id)) : images;
+    const imageIds = data.imageIds;
+    const chosen = imageIds ? images.filter((i) => imageIds.includes(i.id)) : images;
     const paths = chosen.map((i) => i.original_path);
     if (pack.zip_path && !data.imageIds) paths.push(pack.zip_path);
     const urls = await sign(supabaseAdmin, paths, 10 * 60);
@@ -65,7 +69,7 @@ export const getPackImageUrls = createServerFn({ method: "POST" })
   });
 
 function esc(s: string) {
-  return s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
+  return s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c] ?? c);
 }
 
 /** Sends the pack by e-mail with 7-day links (Resend). Returns not_configured without faking it. */
@@ -103,7 +107,7 @@ export const sendPackEmail = createServerFn({ method: "POST" })
     const items = images
       .map((i, n) => `<li><a href="${esc(urls[i.original_path] ?? packUrl)}">Estampa ${n + 1}${i.title ? ` — ${esc(i.title)}` : ""}</a></li>`)
       .join("");
-    const zip = pack.zip_path && urls[pack.zip_path] ? `<p><a href="${esc(urls[pack.zip_path]!)}">Baixar o pack completo (ZIP)</a></p>` : "";
+    const zip = pack.zip_path && urls[pack.zip_path] ? `<p><a href="${esc(urls[pack.zip_path] ?? "")}">Baixar o pack completo (ZIP)</a></p>` : "";
     const unsub = profile.marketing_consent
       ? `<p style="font-size:12px;color:#777">Não quer mais novidades? <a href="${origin}/cancelar-novidades">Cancelar novidades</a>.</p>`
       : "";

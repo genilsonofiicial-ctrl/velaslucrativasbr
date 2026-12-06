@@ -1,3 +1,4 @@
+import { PackFilesEditor } from "@/components/library/PackFilesEditor";
 import { useState, type FormEvent } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -45,6 +46,7 @@ interface FormState {
   is_active: boolean;
   license_note: string;
   file: File | null;
+  purchase_url: string;
 }
 
 const EMPTY: FormState = {
@@ -57,6 +59,7 @@ const EMPTY: FormState = {
   is_active: true,
   license_note: "",
   file: null,
+  purchase_url: "",
 };
 
 async function uploadTemplateImage(file: File) {
@@ -80,6 +83,7 @@ function AdminModelos() {
   const { data, isLoading, isError, refetch } = useQuery(allTemplatesQuery);
   const [editing, setEditing] = useState<TemplateWithUrl | "new" | null>(null);
   const [form, setForm] = useState<FormState>(EMPTY);
+  const [themeFilter, setThemeFilter] = useState("");
   const [deleting, setDeleting] = useState<TemplateWithUrl | null>(null);
 
   const invalidate = () => queryClient.invalidateQueries({ queryKey: ["templates"] });
@@ -99,6 +103,7 @@ function AdminModelos() {
             is_active: t.is_active,
             license_note: t.license_note ?? "",
             file: null,
+            purchase_url: t.purchase_url ?? "",
           },
     );
   }
@@ -107,11 +112,12 @@ function AdminModelos() {
     mutationFn: async () => {
       const isNew = editing === "new";
       if (!form.title.trim()) throw new Error("Informe o título.");
-      if (isNew && !form.license_note.trim()) throw new Error("A licença é obrigatória.");
-      if (isNew && !form.file) throw new Error("Escolha a imagem do modelo.");
+      if (form.is_active && (!form.license_note.trim() || form.license_note.startsWith("Preencher:"))) throw new Error("A licença é obrigatória.");
+
       if (form.file && !ADMIN_IMAGE_TYPES.includes(form.file.type)) throw new Error("Use PNG, JPG, WEBP ou SVG.");
 
       const fields = {
+        purchase_url: form.purchase_url.trim() || null,
         title: form.title.trim(),
         theme: form.theme,
         occasion: form.occasion.trim() || null,
@@ -124,20 +130,12 @@ function AdminModelos() {
         is_active: form.is_active,
         license_note: form.license_note.trim() || null,
       };
-      let image: { image_path: string; thumb_path: string; aspect_ratio: number | null } | null = null;
-      if (form.file) {
-        const up = await uploadTemplateImage(form.file);
-        image = { image_path: up.path, thumb_path: up.path, aspect_ratio: up.aspect };
-      }
       if (isNew) {
-        const { error } = await supabase.from("templates").insert({ ...fields, ...image });
-        if (error) throw new Error("Não foi possível criar o modelo.");
+        const { error } = await supabase.from("templates").insert(fields);
+        if (error) throw new Error("Não foi possível criar o pack.");
       } else if (editing) {
-        const { error } = await supabase.from("templates").update({ ...fields, ...(image ?? {}) }).eq("id", editing.id);
-        if (error) throw new Error("Não foi possível salvar o modelo.");
-        if (image && editing.image_path && editing.image_path !== image.image_path) {
-          await supabase.storage.from("templates").remove([editing.image_path]);
-        }
+        const { error } = await supabase.from("templates").update(fields).eq("id", editing.id);
+        if (error) throw new Error("Não foi possível salvar o pack.");
       }
     },
     onSuccess: () => {
@@ -150,6 +148,7 @@ function AdminModelos() {
 
   const toggleActive = useMutation({
     mutationFn: async (t: TemplateWithUrl) => {
+      if (!t.is_active && (!t.license_note || t.license_note.startsWith("Preencher:"))) throw new Error("Preencha a origem e licença da arte antes de publicar.");
       const { error } = await supabase.from("templates").update({ is_active: !t.is_active }).eq("id", t.id);
       if (error) throw error;
     },
@@ -183,14 +182,15 @@ function AdminModelos() {
     <div>
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-3xl font-semibold text-primary">Modelos</h1>
+          <h1 className="text-3xl font-semibold text-primary">Packs e modelos</h1>
           <p className="mt-1 text-muted-foreground">{data ? `${data.length} modelos cadastrados` : " "}</p>
         </div>
         <Button variant="gold" onClick={() => openEdit("new")}>
-          <Plus /> Novo modelo
+          <Plus /> Novo pack
         </Button>
       </div>
 
+      <div className="mt-4"><Label htmlFor="filter-theme">Filtrar tema</Label><Input id="filter-theme" value={themeFilter} onChange={e => setThemeFilter(e.target.value)} placeholder="Todos os temas" /></div>
       <div className="card-soft mt-6 overflow-x-auto">
         {isLoading ? (
           <div className="space-y-3 p-5">
@@ -219,7 +219,7 @@ function AdminModelos() {
               </tr>
             </thead>
             <tbody>
-              {(data ?? []).map((t) => (
+              {(data ?? []).filter(t => !themeFilter || t.theme?.toLowerCase().includes(themeFilter.toLowerCase())).map((t) => (
                 <tr key={t.id} className="border-b border-border last:border-0">
                   <td className="p-3">
                     <div className="flex h-12 w-16 items-center justify-center overflow-hidden rounded-lg bg-muted">
@@ -232,6 +232,7 @@ function AdminModelos() {
                   </td>
                   <td className="p-3">
                     <p className="font-medium">{t.title}</p>
+                    <p className="text-xs text-muted-foreground">Capa {t.cover_path ? "✓" : "pendente"} · {t.images.filter(i => i.is_active).length} estampas · Licença {t.license_note && !t.license_note.startsWith("Preencher:") ? "✓" : "pendente"}</p>
                     {!t.license_note && <p className="text-xs text-destructive">Sem licença informada</p>}
                   </td>
                   <td className="p-3 text-muted-foreground">{t.theme ?? "—"}</td>
@@ -272,7 +273,7 @@ function AdminModelos() {
         <DialogContent className="max-h-[92vh] overflow-y-auto rounded-3xl sm:max-w-lg">
           <DialogHeader>
             <DialogTitle className="font-display text-2xl text-primary">
-              {isNew ? "Novo modelo" : "Editar modelo"}
+              {isNew ? "Novo pack" : "Editar pack"}
             </DialogTitle>
           </DialogHeader>
           <form onSubmit={onSubmit} className="space-y-4">
@@ -283,18 +284,8 @@ function AdminModelos() {
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-1.5">
                 <Label>Tema</Label>
-                <Select value={form.theme} onValueChange={(v) => setForm({ ...form, theme: v })}>
-                  <SelectTrigger aria-label="Tema">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {THEMES.map((t) => (
-                      <SelectItem key={t} value={t}>
-                        {t}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                <Input aria-label="Tema" list="pack-themes" value={form.theme} onChange={e => setForm({ ...form, theme: e.target.value })} />
+                <datalist id="pack-themes">{Array.from(new Set([...THEMES, ...(data ?? []).map(t => t.theme ?? "").filter(Boolean)])).map(t => <option key={t} value={t} />)}</datalist>
               </div>
               <div className="space-y-1.5">
                 <Label htmlFor="m-occ">Ocasião</Label>
@@ -323,16 +314,7 @@ function AdminModelos() {
                 {LICENSE_HELP}
               </p>
             </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="m-file">{isNew ? "Imagem *" : "Trocar imagem"}</Label>
-              <Input
-                id="m-file"
-                type="file"
-                accept="image/png,image/jpeg,image/webp,image/svg+xml"
-                required={isNew}
-                onChange={(e) => setForm({ ...form, file: e.target.files?.[0] ?? null })}
-              />
-            </div>
+            <div className="space-y-1.5"><Label htmlFor="purchase-url">Link de compra opcional</Label><Input id="purchase-url" type="url" value={form.purchase_url} onChange={e => setForm({ ...form, purchase_url: e.target.value })} /></div>
             <div className="flex flex-wrap gap-6">
               <label className="flex items-center gap-2 text-sm">
                 <Switch checked={form.is_premium} onCheckedChange={(v) => setForm({ ...form, is_premium: v })} />
@@ -347,6 +329,7 @@ function AdminModelos() {
               {save.isPending && <Loader2 className="animate-spin" />} Salvar modelo
             </Button>
           </form>
+          {editing && editing !== "new" && <PackFilesEditor pack={data?.find(p => p.id === editing.id) ?? editing} />}
         </DialogContent>
       </Dialog>
 

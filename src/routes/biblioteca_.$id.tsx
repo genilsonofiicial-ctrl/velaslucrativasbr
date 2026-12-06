@@ -155,7 +155,8 @@ function PackPage() {
   const locked = pack.is_premium && plan !== "pro";
   const unlock = () => {
     void track("unlock_clicked", { template_id: pack.id });
-    openUnlock(pack.purchase_url || UNLOCK_URL);
+    if (pack.purchase_url) openUnlock(pack.purchase_url);
+    else void navigate({ to: "/planos" });
   };
 
   return (

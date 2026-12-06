@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { Heart, LogIn, LogOut, Shield } from "lucide-react";
+import { UserRound, Heart, LogIn, LogOut, Shield } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/useAuth";
@@ -39,9 +39,7 @@ export function SiteHeader() {
             </Link>
           )}
           {user ? (
-            <Button variant="gold" size="sm" onClick={signOut}>
-              <LogOut /> Sair
-            </Button>
+            <Button asChild variant="gold" size="sm"><Link to="/conta"><UserRound /> Conta</Link></Button>
           ) : (
             <Button asChild variant="gold" size="sm">
               <Link to="/entrar">

@@ -42,7 +42,7 @@ export async function track(name: EventName, props: Record<string, unknown> = {}
     const { data } = await supabase.auth.getSession();
     await supabase.from("events").insert({
       name,
-      props: props as Json,
+      props: props as Exclude<Json, null>,
       session_id: getSessionId(),
       user_id: data.session?.user.id ?? null,
     });

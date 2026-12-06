@@ -1,8 +1,8 @@
 # Roadmap
 
-## Evolução SaaS — aguarda aprovação do diagnóstico
+## Evolução SaaS — implementação aprovada
 - [x] Diagnosticar editor, projetos, biblioteca, regras atuais e situação dos pagamentos
-- [ ] Aprovar diagnóstico e decisões de transição do limite gratuito
+- [x] Aprovar diagnóstico e decisões de transição do limite gratuito
 - [ ] Preservar modelos e adaptar administração ao catálogo de packs existente
 - [ ] Completar restauração de projetos por estampa e favoritos privados persistentes
 - [ ] Configurar sete exportações gratuitas totais com controle seguro no servidor
@@ -33,3 +33,5 @@
 - [x] /admin/modelos, /admin/metricas, /admin/usuarios
 - [x] /guia com conteúdo original
 - [x] Acabamento: acessibilidade, carregando/erro, meta tags, textos pt-BR
+
+- [ ] Páginas legais: vendedor Velas Lucrativas definido; aguardando e-mail de atendimento.

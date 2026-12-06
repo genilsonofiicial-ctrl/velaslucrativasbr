@@ -1,8 +1,9 @@
 import { createServerFn } from '@tanstack/react-start';
 import { z } from 'zod';
+import { billingEnvironment } from '@/lib/billing';
 import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
 const environment = z.enum(['sandbox', 'live']);
-function serverEnvironment(): 'sandbox' | 'live' { return import.meta.env.DEV ? 'sandbox' : 'live'; }
+function serverEnvironment(): 'sandbox' | 'live' { return billingEnvironment(); }
 function verifiedEnvironment(env: 'sandbox' | 'live') { if (env !== serverEnvironment()) throw new Error('Ambiente de pagamento inválido.'); return env; }
 export const getBilling = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).inputValidator((d: unknown) => z.object({ environment }).parse(d)).handler(async ({ data, context }) => {
   const env = verifiedEnvironment(data.environment);

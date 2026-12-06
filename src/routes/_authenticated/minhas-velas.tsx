@@ -23,7 +23,7 @@ import { ProtectedRoute } from "@/components/auth/ProtectedRoute";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { formatCm } from "@/lib/candle";
-import { FREE_EXPORTS_PER_MONTH } from "@/lib/plan";
+import { FREE_PRINT_EXPORTS } from "@/lib/billing";
 import { inputsFromProject, transformFromJson, type ProjectRow } from "@/lib/projects";
 import { useStudio, type TemplateRef } from "@/stores/studio";
 
@@ -165,7 +165,7 @@ function MinhasVelas() {
           </span>
           {plan !== "pro" && (
             <span className="text-sm text-muted-foreground">
-              {FREE_EXPORTS_PER_MONTH} exportações por mês e modelos grátis.
+              {FREE_PRINT_EXPORTS} exportações gratuitas por conta e modelos grátis.
             </span>
           )}
         </div>

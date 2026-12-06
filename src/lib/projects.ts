@@ -10,7 +10,7 @@ const num = (n: number | null | undefined, fallback: number) =>
   typeof n === "number" && Number.isFinite(n) ? n : fallback;
 
 /** Guardado no banco como { x, y, scale, rotation, tile, mirror, fit }. */
-export function transformToJson(t: ArtTransform): Json {
+export function transformToJson(t: ArtTransform): Exclude<Json, null> {
   return { x: t.x, y: t.y, scale: t.scale, rotation: t.rotation, tile: t.tileCm, mirror: t.mirror, fit: t.fit };
 }
 

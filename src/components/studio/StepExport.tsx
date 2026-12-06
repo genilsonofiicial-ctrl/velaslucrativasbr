@@ -22,12 +22,14 @@ import { Switch } from "@/components/ui/switch";
 import { useAuth } from "@/hooks/useAuth";
 import { useArtImage } from "@/hooks/useArtImage";
 import { supabase } from "@/integrations/supabase/client";
-import { getSessionId, track } from "@/lib/analytics";
+import { track } from "@/lib/analytics";
 import { renderArtCanvas } from "@/lib/art-render";
 import { SHEETS, cmToPx, formatCm, orientationLabel } from "@/lib/candle";
 import { deliverFile, downloadBlob, slugify } from "@/lib/download";
 import { buildPrintPdf } from "@/lib/pdf";
-import { canExport, canUseTemplate, exportsLeft } from "@/lib/plan";
+import { useBilling } from "@/hooks/useBilling";
+import { authorizeExport } from "@/lib/billing.functions";
+import { billingEnvironment } from "@/lib/billing";
 import { projectPayload } from "@/lib/projects";
 import { extensionFor } from "@/lib/upload";
 import { cn } from "@/lib/utils";
@@ -74,7 +76,9 @@ export function StepExport() {
   const [png, setPng] = useState<{ blob: Blob; dpi: number } | null>(null);
   const [preparing, setPreparing] = useState(false);
   const [prepError, setPrepError] = useState<string | null>(null);
-  const [count, setCount] = useState<number | null>(null);
+  const billing = useBilling();
+  const [authorizing, setAuthorizing] = useState(false);
+  const [authorizedFile, setAuthorizedFile] = useState<{ blob: Blob; filename: string } | null>(null);
   const [paywall, setPaywall] = useState<PaywallReason | null>(null);
   const [canvaOpen, setCanvaOpen] = useState(false);
   const [surveyOpen, setSurveyOpen] = useState(false);
@@ -83,19 +87,6 @@ export function StepExport() {
 
   const parsed = parseStudioInputs(inputs);
   const result = calc.ok ? calc.result : null;
-
-  // Quantas exportações já foram feitas neste mês.
-  useEffect(() => {
-    let active = true;
-    supabase
-      .rpc("export_count_this_month", { _session_id: getSessionId() })
-      .then(({ data, error }) => {
-        if (active) setCount(error ? 0 : (data ?? 0));
-      });
-    return () => {
-      active = false;
-    };
-  }, [user?.id]);
 
   // Prepara os arquivos antes do clique (o download fica instantâneo, inclusive no celular).
   useEffect(() => {
@@ -165,47 +156,24 @@ export function StepExport() {
     custom_image: !!custom,
   };
 
-  function allowed(): boolean {
-    if (template && !canUseTemplate(template.isPremium, plan)) {
-      setPaywall("premium");
-      return false;
-    }
-    if (count !== null && !canExport(count, plan)) {
-      setPaywall("limit");
-      return false;
-    }
-    return true;
-  }
-
-  function afterExport() {
-    setCount((c) => (c ?? 0) + 1);
+  async function exportFile(format: "pdf" | "png", viaCanva = false) {
+    const blob = format === "pdf" ? pdf : png?.blob;
+    if (!blob || !user || authorizing) return;
+    setAuthorizing(true);
     try {
-      if (!sessionStorage.getItem("svl_survey_done")) {
-        sessionStorage.setItem("svl_survey_done", "1");
-        setTimeout(() => setSurveyOpen(true), 1200);
-      }
-    } catch {
-      // sem sessionStorage: sem pesquisa
-    }
+      const authorization = await authorizeExport({ data: { exportId: crypto.randomUUID(), format, environment: billingEnvironment(), templateId: template?.id ?? null } });
+      if (!authorization.ok) { setPaywall(authorization.reason ?? "limit"); return; }
+      const filename = format === "pdf" ? `${baseName}-${inputs.sheet.toLowerCase()}.pdf` : `${baseName}.png`;
+      if (matchMedia("(pointer: coarse)").matches) setAuthorizedFile({ blob, filename });
+      else await deliverFile(blob, filename);
+      void track(format === "pdf" ? "export_pdf" : "export_png", eventProps);
+      void queryClient.invalidateQueries({ queryKey: ["billing"] });
+      if (viaCanva) setCanvaOpen(true);
+    } catch (error) { toast.error(error instanceof Error ? error.message : "Não foi possível autorizar a exportação."); }
+    finally { setAuthorizing(false); }
   }
-
-  function downloadPdf() {
-    if (!pdf || !allowed()) return;
-    void deliverFile(pdf, `${baseName}-${inputs.sheet.toLowerCase()}.pdf`);
-    track("export_pdf", { ...eventProps, orientation: result!.orientation });
-    afterExport();
-  }
-
-  function downloadPng(viaCanva = false) {
-    if (!png || !allowed()) return;
-    void deliverFile(png.blob, `${baseName}-${cmToPx(result!.artWidth, png.dpi)}x${cmToPx(result!.artHeight, png.dpi)}.png`);
-    track("export_png", { ...eventProps, dpi: png.dpi, transparent });
-    if (viaCanva) {
-      track("canva_clicked", eventProps);
-      setCanvaOpen(true);
-    }
-    afterExport();
-  }
+  function downloadPdf() { void exportFile("pdf"); }
+  function downloadPng(viaCanva = false) { void exportFile("png", viaCanva); }
 
   function downloadJson() {
     const data = {
@@ -271,7 +239,7 @@ export function StepExport() {
     }
   }
 
-  const left = count === null ? null : exportsLeft(count, plan);
+  const left = billing.data?.paid ? null : billing.data?.remaining ?? null;
   const blocked = !art.image;
 
   return (
@@ -314,7 +282,7 @@ export function StepExport() {
                     : result.message}
                 </p>
               </div>
-              <Button variant="gold" onClick={downloadPdf} disabled={blocked || preparing || !pdf}>
+              <Button variant="gold" onClick={downloadPdf} disabled={blocked || preparing || authorizing || !user || !pdf}>
                 {preparing ? <Loader2 className="animate-spin" /> : <FileDown />} Baixar PDF
               </Button>
             </div>
@@ -335,7 +303,7 @@ export function StepExport() {
                   {png && ` · ${cmToPx(result.artWidth, png.dpi)} × ${cmToPx(result.artHeight, png.dpi)} px a ${png.dpi} DPI`}
                 </p>
               </div>
-              <Button variant="outline" onClick={() => downloadPng()} disabled={blocked || preparing || !png}>
+              <Button variant="outline" onClick={() => downloadPng()} disabled={blocked || preparing || authorizing || !user || !png}>
                 <ImageDown /> Baixar PNG
               </Button>
             </div>
@@ -351,14 +319,18 @@ export function StepExport() {
             variant="outline"
             className="w-full"
             onClick={() => downloadPng(true)}
-            disabled={blocked || preparing || !png}
+            disabled={blocked || preparing || authorizing || !user || !png}
           >
             <Palette /> Levar para o Canva
           </Button>
 
+          {!user && <Button asChild variant="gold" className="w-full"><Link to="/entrar" search={{ redirect: "/estudio" }}>Entrar para usar minhas 7 exportações grátis</Link></Button>}
+          {billing.isError && <p className="text-sm text-destructive">Não foi possível consultar seu acesso. Tente novamente.</p>}
+          {authorizedFile && <Button variant="gold" className="w-full" onClick={() => { void deliverFile(authorizedFile.blob, authorizedFile.filename); }}>Salvar arquivo autorizado</Button>}
+          <p className="text-center text-xs text-muted-foreground">Uma edição é consumida ao autorizar a exportação PDF ou PNG. Ajustes e prévias não gastam usos. A franquia não renova mensalmente.</p>
           {left !== null && (
             <p className="text-center text-xs text-muted-foreground">
-              Plano gratuito: {left === 0 ? "nenhuma exportação restante" : `${left} ${left === 1 ? "exportação restante" : "exportações restantes"}`} este mês.
+              Plano gratuito: {left === 0 ? "nenhuma exportação restante" : `${left} ${left === 1 ? "exportação restante" : "exportações restantes"}`}.
             </p>
           )}
         </section>

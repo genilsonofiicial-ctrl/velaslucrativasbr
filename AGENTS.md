@@ -40,10 +40,12 @@ use the editor.
 - Candle math lives in pure `src/lib/candle.ts` (tested in `src/test/candle.test.ts`); UI never re-implements formulas, it rounds only for display via `formatCm`.
 - Studio state is one Zustand store (`src/stores/studio.ts`) persisted to localStorage with `skipHydration`, rehydrated once in `__root.tsx` to avoid SSR mismatches; image blobs/object URLs are never persisted.
 - Art placement math (`placement`/`drawArt` in `src/lib/art-render.ts`) is shared by the flat preview, cylinder preview, PNG and PDF so exports match the preview exactly.
-- Exports are generated fully in the browser (jsPDF loaded via dynamic import) and prepared before the click so downloads keep user activation on mobile.
-- Plan rules (free monthly export limit, premium templates) live in `src/lib/plan.ts`; monthly export count comes from the `export_count_this_month` RPC because events are admin-read-only.
+- Exports are generated in-browser; server authorization precedes delivery, and mobile uses a second explicit save click to preserve user activation.
+- Export authorization uses an atomic server-only RPC with owner locking and idempotent IDs; print usage never trusts analytics or local storage.
 - Admin dashboards read aggregates through security-definer RPCs (`admin_metrics`, `admin_set_plan`) that check `has_role` first; plan changes never go through a client-writable column.
 - Usage events go through `track()` in `src/lib/analytics.ts`, which never throws and stores an anonymous session id in localStorage.
 - Agent integrations live in `src/lib/mcp/` with OAuth caller-scoped clients; browser WebMCP tools stay in their owning components and share UI actions so external access follows the same RLS and permissions.
 - Favorites reference individual catalog images and are protected by owner-scoped RLS; saved projects retain both pack and image references so reopening restores the original art.
 - Library themes derive from active catalog content; polling refreshes published catalog data without software releases.
+
+- Verified Paddle events update subscription access atomically; the token-derived environment scopes all paid access, and manual Pro remains independent.

@@ -53,16 +53,18 @@ function Index() {
               Velas personalizadas
             </p>
             <h1 className="mt-4 text-4xl font-semibold leading-tight md:text-5xl lg:text-6xl">
-              Estampas lindas, <span className="text-gold-light italic">na medida certa</span>
+              Stúdio Velas Lucrativas
             </h1>
             <p className="mt-4 max-w-md text-lg text-wine-foreground/85">
-              Crie a estampa da sua vela, ajuste o tamanho e imprima em papel de seda sem errar.
+              Menos tempo preparando desenhos. Mais tempo produzindo e vendendo velas.
             </p>
+            <p className="mt-3 text-wine-foreground/85">Encontre desenhos, personalize as dimensões para suas velas e prepare arquivos para impressão em poucos passos.</p>
             <Button asChild variant="gold" size="lg" className="mt-8">
               <Link to="/estudio">
                 Começar a criar <ArrowRight />
               </Link>
             </Button>
+            <Button asChild variant="gold" className="ml-3 mt-4"><Link to="/planos">Planos e preços</Link></Button>
           </div>
           <div className="relative">
             <div className="absolute -inset-3 rounded-[2rem] border border-gold/40" aria-hidden />

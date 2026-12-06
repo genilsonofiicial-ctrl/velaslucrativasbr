@@ -19,6 +19,7 @@ import { AuthProvider } from "@/hooks/useAuth";
 import { useStudio } from "@/stores/studio";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { SiteFooter } from "@/components/layout/SiteFooter";
+import { PaymentTestModeBanner } from "@/components/PaymentTestModeBanner";
 import { BottomNav } from "@/components/layout/BottomNav";
 
 function NotFoundComponent() {
@@ -142,6 +143,7 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
         <div className="flex min-h-screen flex-col pb-safe-nav md:pb-0">
+          <PaymentTestModeBanner />
           <SiteHeader />
           <main className="flex-1">
             <Outlet />

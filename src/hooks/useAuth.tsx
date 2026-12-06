@@ -3,6 +3,7 @@ import type { Session, User } from "@supabase/supabase-js";
 import { useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "@tanstack/react-router";
 
+import { billingEnvironment } from "@/lib/billing";
 import { supabase } from "@/integrations/supabase/client";
 
 type Plan = "free" | "pro";
@@ -52,16 +53,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       return;
     }
     let active = true;
-    Promise.all([
+    const refresh = () => Promise.all([
       supabase.rpc("has_role", { _user_id: userId, _role: "admin" }),
-      supabase.from("profiles").select("plan").eq("id", userId).maybeSingle(),
+      supabase.rpc("has_paid_access", { _user_id: userId, _env: billingEnvironment() }),
     ]).then(([role, profile]) => {
       if (!active) return;
       setIsAdmin(role.data === true);
-      setPlan((profile.data?.plan as Plan | undefined) ?? "free");
+      setPlan(profile.data === true ? "pro" : "free");
     });
+    void refresh();
+    const timer = setInterval(refresh, 15000);
     return () => {
       active = false;
+      clearInterval(timer);
     };
   }, [userId]);
 
