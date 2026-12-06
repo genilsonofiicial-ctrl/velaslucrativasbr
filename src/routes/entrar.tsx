@@ -144,17 +144,36 @@ function MagicLinkForm({ destino }: { destino: string }) {
 
 function PasswordForm({ destino }: { destino: string }) {
   const navigate = useNavigate();
-  const [modo, setModo] = useState<"entrar" | "criar">("entrar");
+  const [modo, setModo] = useState<"entrar" | "criar" | "esqueci">("entrar");
   const [email, setEmail] = useState("");
   const [senha, setSenha] = useState("");
   const [loading, setLoading] = useState(false);
   const [confirmar, setConfirmar] = useState(false);
+  const [recuperacaoEnviada, setRecuperacaoEnviada] = useState(false);
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
     setLoading(true);
+    const emailLimpo = email.trim();
+    if (modo === "esqueci") {
+      const { error } = await supabase.auth.resetPasswordForEmail(emailLimpo, {
+        redirectTo: `${window.location.origin}/reset-password`,
+      });
+      setLoading(false);
+      if (error) {
+        const msg = error.message.toLowerCase();
+        toast.error(
+          msg.includes("rate limit") || error.status === 429
+            ? "Muitas tentativas seguidas. Aguarde alguns minutos e tente de novo."
+            : "Não foi possível enviar o link. Confira o e-mail e tente de novo.",
+        );
+        return;
+      }
+      setRecuperacaoEnviada(true);
+      return;
+    }
     if (modo === "entrar") {
-      const { error } = await supabase.auth.signInWithPassword({ email, password: senha });
+      const { error } = await supabase.auth.signInWithPassword({ email: emailLimpo, password: senha });
       setLoading(false);
       if (error) {
         toast.error("E-mail ou senha incorretos.");
@@ -164,7 +183,7 @@ function PasswordForm({ destino }: { destino: string }) {
       return;
     }
     const { data, error } = await supabase.auth.signUp({
-      email,
+      email: emailLimpo,
       password: senha,
       options: { emailRedirectTo: new URL(destino, window.location.origin).href },
     });
@@ -178,6 +197,28 @@ function PasswordForm({ destino }: { destino: string }) {
       return;
     }
     if (!data.session) setConfirmar(true);
+  }
+
+  if (recuperacaoEnviada) {
+    return (
+      <div className="py-4 text-center">
+        <MailCheck className="mx-auto size-10 text-gold" />
+        <p className="mt-3 font-semibold text-primary">Pronto! Veja seu e-mail.</p>
+        <p className="mt-1 text-sm text-muted-foreground">
+          Se houver uma conta com <strong>{email.trim()}</strong>, enviamos um link para criar uma nova senha. Confira também a caixa de spam.
+        </p>
+        <Button
+          variant="link"
+          className="mt-2"
+          onClick={() => {
+            setRecuperacaoEnviada(false);
+            setModo("entrar");
+          }}
+        >
+          Voltar para entrar
+        </Button>
+      </div>
+    );
   }
 
   if (confirmar) {
@@ -217,36 +258,66 @@ function PasswordForm({ destino }: { destino: string }) {
           className="h-11 rounded-xl"
         />
       </div>
-      <div className="space-y-2">
-        <Label htmlFor="pw-senha">Senha</Label>
-        <Input
-          id="pw-senha"
-          type="password"
-          required
-          minLength={6}
-          autoComplete={modo === "entrar" ? "current-password" : "new-password"}
-          value={senha}
-          onChange={(e) => setSenha(e.target.value)}
-          className="h-11 rounded-xl"
-        />
-      </div>
+      {modo !== "esqueci" && (
+        <div className="space-y-2">
+          <div className="flex items-center justify-between gap-2">
+            <Label htmlFor="pw-senha">Senha</Label>
+            {modo === "entrar" && (
+              <button
+                type="button"
+                className="text-xs font-medium text-primary underline underline-offset-4"
+                onClick={() => setModo("esqueci")}
+              >
+                Esqueceu a senha?
+              </button>
+            )}
+          </div>
+          <Input
+            id="pw-senha"
+            type="password"
+            required
+            minLength={6}
+            autoComplete={modo === "entrar" ? "current-password" : "new-password"}
+            value={senha}
+            onChange={(e) => setSenha(e.target.value)}
+            className="h-11 rounded-xl"
+          />
+        </div>
+      )}
+      {modo === "esqueci" && (
+        <p className="text-xs text-muted-foreground">
+          Enviaremos um link para o seu e-mail para você cadastrar uma nova senha.
+        </p>
+      )}
       <Button type="submit" variant="gold" size="lg" className="w-full" disabled={loading}>
         {loading && <Loader2 className="animate-spin" />}
-        {modo === "entrar" ? "Entrar" : "Criar conta"}
+        {modo === "esqueci"
+          ? "Enviar link para redefinir"
+          : modo === "entrar"
+            ? "Entrar"
+            : "Criar conta"}
       </Button>
-      <p className="text-center text-sm text-muted-foreground">
-        {modo === "entrar" ? "Ainda não tem conta?" : "Já tem conta?"}{" "}
-        <button
-          type="button"
-          className="font-semibold text-primary underline underline-offset-4"
-          onClick={() => setModo(modo === "entrar" ? "criar" : "entrar")}
-        >
-          {modo === "entrar" ? "Criar agora" : "Entrar"}
-        </button>
-      </p>
-      {modo === "entrar" && (
-        <p className="text-center text-xs text-muted-foreground">
-          Esqueceu a senha? Use a aba “Link por e-mail”.
+      {modo === "esqueci" ? (
+        <p className="text-center text-sm text-muted-foreground">
+          Lembrou a senha?{" "}
+          <button
+            type="button"
+            className="font-semibold text-primary underline underline-offset-4"
+            onClick={() => setModo("entrar")}
+          >
+            Voltar para entrar
+          </button>
+        </p>
+      ) : (
+        <p className="text-center text-sm text-muted-foreground">
+          {modo === "entrar" ? "Ainda não tem conta?" : "Já tem conta?"}{" "}
+          <button
+            type="button"
+            className="font-semibold text-primary underline underline-offset-4"
+            onClick={() => setModo(modo === "entrar" ? "criar" : "entrar")}
+          >
+            {modo === "entrar" ? "Criar agora" : "Entrar"}
+          </button>
         </p>
       )}
     </form>

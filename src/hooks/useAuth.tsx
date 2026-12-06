@@ -14,6 +14,8 @@ interface AuthState {
   loading: boolean;
   isAdmin: boolean;
   plan: Plan | null;
+  isRecovery: boolean;
+  clearRecovery: () => void;
   signOut: () => Promise<void>;
 }
 
@@ -26,11 +28,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true);
   const [isAdmin, setIsAdmin] = useState(false);
   const [plan, setPlan] = useState<Plan | null>(null);
+  const [isRecovery, setIsRecovery] = useState(false);
 
   // Session listener first, then read the current session.
   useEffect(() => {
     const { data: sub } = supabase.auth.onAuthStateChange((event, next) => {
       setSession(next);
+      if (event === "PASSWORD_RECOVERY") {
+        setIsRecovery(true);
+        if (typeof window !== "undefined" && window.location.pathname !== "/reset-password") {
+          void router.navigate({ to: "/reset-password", replace: true });
+        }
+      } else if (event === "SIGNED_OUT") {
+        setIsRecovery(false);
+      }
       if (event === "SIGNED_IN" || event === "SIGNED_OUT" || event === "USER_UPDATED") {
         router.invalidate();
         if (event !== "SIGNED_OUT") queryClient.invalidateQueries();
@@ -78,7 +89,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   return (
     <AuthContext.Provider
-      value={{ session, user: session?.user ?? null, loading, isAdmin, plan, signOut }}
+      value={{
+        session,
+        user: session?.user ?? null,
+        loading,
+        isAdmin,
+        plan,
+        isRecovery,
+        clearRecovery: () => setIsRecovery(false),
+        signOut,
+      }}
     >
       {children}
     </AuthContext.Provider>

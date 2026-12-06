@@ -18,6 +18,7 @@ import { Route as GuiaRouteImport } from './routes/guia'
 import { Route as McpRouteImport } from './routes/mcp'
 import { Route as PlanosRouteImport } from './routes/planos'
 import { Route as PrivacidadeRouteImport } from './routes/privacidade'
+import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as TermosRouteImport } from './routes/termos'
 import { Route as Char91DotwellKnownChar93OauthProtectedResourceRouteImport } from './routes/[.well-known]/oauth-protected-resource'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
@@ -76,6 +77,11 @@ const PlanosRoute = PlanosRouteImport.update({
 const PrivacidadeRoute = PrivacidadeRouteImport.update({
   id: '/privacidade',
   path: '/privacidade',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ResetPasswordRoute = ResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
   getParentRoute: () => rootRouteImport,
 } as any)
 const TermosRoute = TermosRouteImport.update({
@@ -170,6 +176,7 @@ export interface FileRoutesByFullPath {
   '/mcp': typeof McpRoute
   '/planos': typeof PlanosRoute
   '/privacidade': typeof PrivacidadeRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/termos': typeof TermosRoute
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/admin': typeof AuthenticatedAdminRouteWithChildren
@@ -195,6 +202,7 @@ export interface FileRoutesByTo {
   '/mcp': typeof McpRoute
   '/planos': typeof PlanosRoute
   '/privacidade': typeof PrivacidadeRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/termos': typeof TermosRoute
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/assinatura': typeof AuthenticatedAssinaturaRoute
@@ -221,6 +229,7 @@ export interface FileRoutesById {
   '/mcp': typeof McpRoute
   '/planos': typeof PlanosRoute
   '/privacidade': typeof PrivacidadeRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/termos': typeof TermosRoute
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRouteWithChildren
@@ -248,6 +257,7 @@ export interface FileRouteTypes {
     | '/mcp'
     | '/planos'
     | '/privacidade'
+    | '/reset-password'
     | '/termos'
     | '/.well-known/oauth-protected-resource'
     | '/admin'
@@ -273,6 +283,7 @@ export interface FileRouteTypes {
     | '/mcp'
     | '/planos'
     | '/privacidade'
+    | '/reset-password'
     | '/termos'
     | '/.well-known/oauth-protected-resource'
     | '/assinatura'
@@ -298,6 +309,7 @@ export interface FileRouteTypes {
     | '/mcp'
     | '/planos'
     | '/privacidade'
+    | '/reset-password'
     | '/termos'
     | '/.well-known/oauth-protected-resource'
     | '/_authenticated/admin'
@@ -325,6 +337,7 @@ export interface RootRouteChildren {
   McpRoute: typeof McpRoute
   PlanosRoute: typeof PlanosRoute
   PrivacidadeRoute: typeof PrivacidadeRoute
+  ResetPasswordRoute: typeof ResetPasswordRoute
   TermosRoute: typeof TermosRoute
   Char91DotwellKnownChar93OauthProtectedResourceRoute: typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   BibliotecaIdRoute: typeof BibliotecaIdRoute
@@ -395,6 +408,13 @@ declare module '@tanstack/react-router' {
       path: '/privacidade'
       fullPath: '/privacidade'
       preLoaderRoute: typeof PrivacidadeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/reset-password': {
+      id: '/reset-password'
+      path: '/reset-password'
+      fullPath: '/reset-password'
+      preLoaderRoute: typeof ResetPasswordRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/termos': {
@@ -553,6 +573,7 @@ const rootRouteChildren: RootRouteChildren = {
   McpRoute: McpRoute,
   PlanosRoute: PlanosRoute,
   PrivacidadeRoute: PrivacidadeRoute,
+  ResetPasswordRoute: ResetPasswordRoute,
   TermosRoute: TermosRoute,
   Char91DotwellKnownChar93OauthProtectedResourceRoute:
     Char91DotwellKnownChar93OauthProtectedResourceRoute,
