@@ -21,6 +21,7 @@ const TABS = [
   { to: "/admin", label: "Início", exact: true },
   { to: "/admin/modelos", label: "Modelos", exact: false },
   { to: "/admin/metricas", label: "Métricas", exact: false },
+  { to: "/admin/assinaturas", label: "Assinaturas", exact: false },
   { to: "/admin/usuarios", label: "Usuários", exact: false },
 ] as const;
 

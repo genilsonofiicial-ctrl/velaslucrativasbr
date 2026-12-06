@@ -1,3 +1,4 @@
+import { Link } from "@tanstack/react-router";
 import { Info } from "lucide-react";
 
 export function SiteFooter() {
@@ -11,7 +12,7 @@ export function SiteFooter() {
             sempre um teste antes de produzir em quantidade.
           </span>
         </p>
-        <p className="shrink-0 font-display text-primary">Stúdio Velas Lucrativas</p>
+        <div className="shrink-0 space-y-2"><p className="font-display text-primary">Stúdio Velas Lucrativas</p><nav className="flex flex-wrap gap-3 text-xs" aria-label="Informações legais"><Link to="/planos">Planos</Link><Link to="/termos">Termos</Link><Link to="/privacidade">Privacidade</Link><a href="mailto:Contato@ideiaslucrativaslab.com.br">Contato</a></nav></div>
       </div>
     </footer>
   );

@@ -8,7 +8,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/_authenticated/admin/usuarios")({
-  head: () => ({ meta: [{ title: "Usuários — Admin · Stúdio Velas Lucrativas" }] }),
+  head: () => ({ meta: [{ title: "Usuários — Admin · Stúdio Velas Lucrativas" }, { name: "description", content: "Consulte contas e concessões manuais de acesso." }, { property: "og:title", content: "Usuários — Stúdio Velas Lucrativas" }, { property: "og:description", content: "Consulte contas e concessões manuais de acesso." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   component: AdminUsuarios,
 });
 

@@ -96,7 +96,8 @@ export function StepExport() {
     setPrepError(null);
     const t = setTimeout(async () => {
       try {
-        const image = art.image!;
+        const image = art.image;
+        if (!image) return;
         const wIn = result.artWidth / 2.54;
         const hIn = result.artHeight / 2.54;
         const dpi = Math.min(300, Math.floor(Math.sqrt(MAX_PIXELS / (wIn * hIn))));
@@ -168,6 +169,7 @@ export function StepExport() {
       else await deliverFile(blob, filename);
       void track(format === "pdf" ? "export_pdf" : "export_png", eventProps);
       void queryClient.invalidateQueries({ queryKey: ["billing"] });
+      if (sessionStorage.getItem("svl_survey_seen") !== "1") { sessionStorage.setItem("svl_survey_seen", "1"); setSurveyOpen(true); }
       if (viaCanva) setCanvaOpen(true);
     } catch (error) { toast.error(error instanceof Error ? error.message : "Não foi possível autorizar a exportação."); }
     finally { setAuthorizing(false); }

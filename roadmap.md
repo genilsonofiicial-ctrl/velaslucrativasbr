@@ -3,12 +3,14 @@
 ## Evolução SaaS — implementação aprovada
 - [x] Diagnosticar editor, projetos, biblioteca, regras atuais e situação dos pagamentos
 - [x] Aprovar diagnóstico e decisões de transição do limite gratuito
-- [ ] Preservar modelos e adaptar administração ao catálogo de packs existente
-- [ ] Completar restauração de projetos por estampa e favoritos privados persistentes
-- [ ] Configurar sete exportações gratuitas totais com controle seguro no servidor
-- [ ] Implementar mensal R$ 19,90 e anual R$ 199,00, checkout e assinatura verificada
-- [ ] Adicionar conta, assinatura, comparação de preços e mensagens de conversão
-- [ ] Executar testes funcionais, de isolamento de dados e celulares; relatar pendências reais
+- [x] Preservar modelos e adaptar administração ao catálogo de packs existente
+- [x] Completar restauração de projetos por estampa e favoritos privados persistentes
+- [x] Configurar sete exportações gratuitas totais com controle seguro no servidor
+- [x] Implementar mensal R$ 19,90 e anual R$ 199,00, checkout e assinatura verificada
+- [x] Adicionar conta, assinatura, comparação de preços e mensagens de conversão
+- [x] Executar 35 testes unitários essenciais e verificar planos, biblioteca e proteção de rotas em desktop/celular
+- [ ] Validar cadastro, sete exportações reais, projetos, favoritos, uploads e isolamento entre contas — bloqueado: criação da conta de teste recusada
+- [ ] Validar checkout mensal/anual, confirmação, renovação e cancelamento reais de teste — bloqueado: conta de teste não autorizada; não foram simulados pagamentos
 - [ ] Habilitar cobranças reais após publicação, verificação e aprovação externa
 
 ## Feito
@@ -27,11 +29,11 @@
 - [x] Etapa 2 Arte: biblioteca + "Usar minha própria imagem" (user-images, aviso <150 DPI)
 - [x] Assistente 4 etapas com barra de progresso + store
 - [x] Etapa 3 Ajustar: prévia plana com régua, controles, desfazer/centralizar, prévia na vela
-- [x] Etapa 4 Exportar: PDF (jsPDF), PNG 300 DPI, Canva, salvar, JSON, checklist, limite 5/mês, paywall, src/config.ts
+- [x] Etapa 4 Exportar: PDF (jsPDF), PNG 300 DPI, Canva, salvar, JSON, checklist, limite atualizado de sete usos totais, paywall, src/config.ts
 - [x] /minhas-velas: listar, abrir, duplicar, renomear, apagar
 - [x] Eventos de uso + pesquisa rápida pós-exportação
 - [x] /admin/modelos, /admin/metricas, /admin/usuarios
 - [x] /guia com conteúdo original
 - [x] Acabamento: acessibilidade, carregando/erro, meta tags, textos pt-BR
 
-- [ ] Páginas legais: vendedor Velas Lucrativas definido; aguardando e-mail de atendimento.
+- [x] Termos e privacidade com vendedor Velas Lucrativas e atendimento Contato@ideiaslucrativaslab.com.br

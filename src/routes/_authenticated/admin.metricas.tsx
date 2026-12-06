@@ -7,7 +7,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/_authenticated/admin/metricas")({
-  head: () => ({ meta: [{ title: "Métricas — Admin · Stúdio Velas Lucrativas" }] }),
+  head: () => ({ meta: [{ title: "Métricas — Admin · Stúdio Velas Lucrativas" }, { name: "description", content: "Consulte os indicadores de utilização do estúdio." }, { property: "og:title", content: "Métricas — Stúdio Velas Lucrativas" }, { property: "og:description", content: "Consulte os indicadores de utilização do estúdio." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   component: AdminMetricas,
 });
 

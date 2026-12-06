@@ -18,6 +18,7 @@ export const Route = createFileRoute("/privacidade")({
       <p>Usamos seu e-mail para entrar no app e enviar os packs que você pedir.</p>
       <p>Só enviamos novidades se você marcar essa opção, e você pode cancelar quando quiser.</p>
       <p>Não vendemos seu e-mail. Usamos prestadores de autenticação, hospedagem e envio de mensagens para operar o serviço. O Paddle processa cobranças e informações de pagamento.</p>
+      <p>Para pedir acesso, correção ou exclusão dos seus dados, fale com <a className="underline" href="mailto:Contato@ideiaslucrativaslab.com.br">Contato@ideiaslucrativaslab.com.br</a>. Podemos conservar registros exigidos por lei ou necessários para segurança e obrigações de pagamento.</p>
       <p>Guardamos seus projetos, favoritas, preferências e registros de uso para oferecer o serviço e proteger sua conta. Novidades são opcionais e podem ser canceladas.</p>
     </div>
   ),

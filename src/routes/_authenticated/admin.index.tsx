@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { BarChart3, Images, Users } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/admin/")({
+  head: () => ({ meta: [{ title: "Painel — Administração · Stúdio Velas Lucrativas" }, { name: "description", content: "Gerencie biblioteca, usuários e assinaturas." }, { property: "og:title", content: "Painel — Stúdio Velas Lucrativas" }, { property: "og:description", content: "Administração do estúdio." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   component: AdminHome,
 });
 

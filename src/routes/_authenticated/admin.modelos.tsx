@@ -28,7 +28,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { THEMES, allTemplatesQuery, type TemplateWithUrl } from "@/lib/templates";
 
 export const Route = createFileRoute("/_authenticated/admin/modelos")({
-  head: () => ({ meta: [{ title: "Modelos — Admin · Stúdio Velas Lucrativas" }] }),
+  head: () => ({ meta: [{ title: "Packs e modelos — Admin · Stúdio Velas Lucrativas" }, { name: "description", content: "Cadastre capas e estampas na biblioteca." }, { property: "og:title", content: "Packs e modelos — Stúdio Velas Lucrativas" }, { property: "og:description", content: "Cadastre capas e estampas na biblioteca." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   component: AdminModelos,
 });
 

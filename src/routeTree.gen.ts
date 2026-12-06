@@ -18,6 +18,7 @@ import { Route as GuiaRouteImport } from './routes/guia'
 import { Route as McpRouteImport } from './routes/mcp'
 import { Route as PlanosRouteImport } from './routes/planos'
 import { Route as PrivacidadeRouteImport } from './routes/privacidade'
+import { Route as TermosRouteImport } from './routes/termos'
 import { Route as Char91DotwellKnownChar93OauthProtectedResourceRouteImport } from './routes/[.well-known]/oauth-protected-resource'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 import { Route as AuthenticatedAssinaturaRouteImport } from './routes/_authenticated/assinatura'
@@ -27,6 +28,7 @@ import { Route as AuthenticatedMinhasVelasRouteImport } from './routes/_authenti
 import { Route as BibliotecaIdRouteImport } from './routes/biblioteca_.$id'
 import { Route as DotlovableOauthConsentRouteImport } from './routes/[.]lovable.oauth.consent'
 import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin.index'
+import { Route as AuthenticatedAdminAssinaturasRouteImport } from './routes/_authenticated/admin.assinaturas'
 import { Route as AuthenticatedAdminMetricasRouteImport } from './routes/_authenticated/admin.metricas'
 import { Route as AuthenticatedAdminModelosRouteImport } from './routes/_authenticated/admin.modelos'
 import { Route as AuthenticatedAdminUsuariosRouteImport } from './routes/_authenticated/admin.usuarios'
@@ -76,6 +78,11 @@ const PrivacidadeRoute = PrivacidadeRouteImport.update({
   path: '/privacidade',
   getParentRoute: () => rootRouteImport,
 } as any)
+const TermosRoute = TermosRouteImport.update({
+  id: '/termos',
+  path: '/termos',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const Char91DotwellKnownChar93OauthProtectedResourceRoute =
   Char91DotwellKnownChar93OauthProtectedResourceRouteImport.update({
     id: '/.well-known/oauth-protected-resource',
@@ -123,6 +130,12 @@ const AuthenticatedAdminIndexRoute = AuthenticatedAdminIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AuthenticatedAdminRoute,
 } as any)
+const AuthenticatedAdminAssinaturasRoute =
+  AuthenticatedAdminAssinaturasRouteImport.update({
+    id: '/assinaturas',
+    path: '/assinaturas',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
 const AuthenticatedAdminMetricasRoute =
   AuthenticatedAdminMetricasRouteImport.update({
     id: '/metricas',
@@ -157,6 +170,7 @@ export interface FileRoutesByFullPath {
   '/mcp': typeof McpRoute
   '/planos': typeof PlanosRoute
   '/privacidade': typeof PrivacidadeRoute
+  '/termos': typeof TermosRoute
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/admin': typeof AuthenticatedAdminRouteWithChildren
   '/assinatura': typeof AuthenticatedAssinaturaRoute
@@ -165,6 +179,7 @@ export interface FileRoutesByFullPath {
   '/minhas-velas': typeof AuthenticatedMinhasVelasRoute
   '/biblioteca/$id': typeof BibliotecaIdRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
+  '/admin/assinaturas': typeof AuthenticatedAdminAssinaturasRoute
   '/admin/metricas': typeof AuthenticatedAdminMetricasRoute
   '/admin/modelos': typeof AuthenticatedAdminModelosRoute
   '/admin/usuarios': typeof AuthenticatedAdminUsuariosRoute
@@ -180,6 +195,7 @@ export interface FileRoutesByTo {
   '/mcp': typeof McpRoute
   '/planos': typeof PlanosRoute
   '/privacidade': typeof PrivacidadeRoute
+  '/termos': typeof TermosRoute
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/assinatura': typeof AuthenticatedAssinaturaRoute
   '/conta': typeof AuthenticatedContaRoute
@@ -187,6 +203,7 @@ export interface FileRoutesByTo {
   '/minhas-velas': typeof AuthenticatedMinhasVelasRoute
   '/biblioteca/$id': typeof BibliotecaIdRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
+  '/admin/assinaturas': typeof AuthenticatedAdminAssinaturasRoute
   '/admin/metricas': typeof AuthenticatedAdminMetricasRoute
   '/admin/modelos': typeof AuthenticatedAdminModelosRoute
   '/admin/usuarios': typeof AuthenticatedAdminUsuariosRoute
@@ -204,6 +221,7 @@ export interface FileRoutesById {
   '/mcp': typeof McpRoute
   '/planos': typeof PlanosRoute
   '/privacidade': typeof PrivacidadeRoute
+  '/termos': typeof TermosRoute
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRouteWithChildren
   '/_authenticated/assinatura': typeof AuthenticatedAssinaturaRoute
@@ -212,6 +230,7 @@ export interface FileRoutesById {
   '/_authenticated/minhas-velas': typeof AuthenticatedMinhasVelasRoute
   '/biblioteca_/$id': typeof BibliotecaIdRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
+  '/_authenticated/admin/assinaturas': typeof AuthenticatedAdminAssinaturasRoute
   '/_authenticated/admin/metricas': typeof AuthenticatedAdminMetricasRoute
   '/_authenticated/admin/modelos': typeof AuthenticatedAdminModelosRoute
   '/_authenticated/admin/usuarios': typeof AuthenticatedAdminUsuariosRoute
@@ -229,6 +248,7 @@ export interface FileRouteTypes {
     | '/mcp'
     | '/planos'
     | '/privacidade'
+    | '/termos'
     | '/.well-known/oauth-protected-resource'
     | '/admin'
     | '/assinatura'
@@ -237,6 +257,7 @@ export interface FileRouteTypes {
     | '/minhas-velas'
     | '/biblioteca/$id'
     | '/.lovable/oauth/consent'
+    | '/admin/assinaturas'
     | '/admin/metricas'
     | '/admin/modelos'
     | '/admin/usuarios'
@@ -252,6 +273,7 @@ export interface FileRouteTypes {
     | '/mcp'
     | '/planos'
     | '/privacidade'
+    | '/termos'
     | '/.well-known/oauth-protected-resource'
     | '/assinatura'
     | '/conta'
@@ -259,6 +281,7 @@ export interface FileRouteTypes {
     | '/minhas-velas'
     | '/biblioteca/$id'
     | '/.lovable/oauth/consent'
+    | '/admin/assinaturas'
     | '/admin/metricas'
     | '/admin/modelos'
     | '/admin/usuarios'
@@ -275,6 +298,7 @@ export interface FileRouteTypes {
     | '/mcp'
     | '/planos'
     | '/privacidade'
+    | '/termos'
     | '/.well-known/oauth-protected-resource'
     | '/_authenticated/admin'
     | '/_authenticated/assinatura'
@@ -283,6 +307,7 @@ export interface FileRouteTypes {
     | '/_authenticated/minhas-velas'
     | '/biblioteca_/$id'
     | '/.lovable/oauth/consent'
+    | '/_authenticated/admin/assinaturas'
     | '/_authenticated/admin/metricas'
     | '/_authenticated/admin/modelos'
     | '/_authenticated/admin/usuarios'
@@ -300,6 +325,7 @@ export interface RootRouteChildren {
   McpRoute: typeof McpRoute
   PlanosRoute: typeof PlanosRoute
   PrivacidadeRoute: typeof PrivacidadeRoute
+  TermosRoute: typeof TermosRoute
   Char91DotwellKnownChar93OauthProtectedResourceRoute: typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   BibliotecaIdRoute: typeof BibliotecaIdRoute
   DotlovableOauthConsentRoute: typeof DotlovableOauthConsentRoute
@@ -371,6 +397,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PrivacidadeRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/termos': {
+      id: '/termos'
+      path: '/termos'
+      fullPath: '/termos'
+      preLoaderRoute: typeof TermosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/.well-known/oauth-protected-resource': {
       id: '/.well-known/oauth-protected-resource'
       path: '/.well-known/oauth-protected-resource'
@@ -434,6 +467,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminIndexRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
+    '/_authenticated/admin/assinaturas': {
+      id: '/_authenticated/admin/assinaturas'
+      path: '/assinaturas'
+      fullPath: '/admin/assinaturas'
+      preLoaderRoute: typeof AuthenticatedAdminAssinaturasRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
     '/_authenticated/admin/metricas': {
       id: '/_authenticated/admin/metricas'
       path: '/metricas'
@@ -466,6 +506,7 @@ declare module '@tanstack/react-router' {
 }
 
 interface AuthenticatedAdminRouteChildren {
+  AuthenticatedAdminAssinaturasRoute: typeof AuthenticatedAdminAssinaturasRoute
   AuthenticatedAdminMetricasRoute: typeof AuthenticatedAdminMetricasRoute
   AuthenticatedAdminModelosRoute: typeof AuthenticatedAdminModelosRoute
   AuthenticatedAdminUsuariosRoute: typeof AuthenticatedAdminUsuariosRoute
@@ -473,6 +514,7 @@ interface AuthenticatedAdminRouteChildren {
 }
 
 const AuthenticatedAdminRouteChildren: AuthenticatedAdminRouteChildren = {
+  AuthenticatedAdminAssinaturasRoute: AuthenticatedAdminAssinaturasRoute,
   AuthenticatedAdminMetricasRoute: AuthenticatedAdminMetricasRoute,
   AuthenticatedAdminModelosRoute: AuthenticatedAdminModelosRoute,
   AuthenticatedAdminUsuariosRoute: AuthenticatedAdminUsuariosRoute,
@@ -511,6 +553,7 @@ const rootRouteChildren: RootRouteChildren = {
   McpRoute: McpRoute,
   PlanosRoute: PlanosRoute,
   PrivacidadeRoute: PrivacidadeRoute,
+  TermosRoute: TermosRoute,
   Char91DotwellKnownChar93OauthProtectedResourceRoute:
     Char91DotwellKnownChar93OauthProtectedResourceRoute,
   BibliotecaIdRoute: BibliotecaIdRoute,
