@@ -19,15 +19,16 @@ export type Database = {
           created_at: string
           id: string
           name: string
-          props: Json
+          props: NonNullable<Json>
           session_id: string | null
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
           name: string
-          props?: Json
+          props?: NonNullable<Json>
           session_id?: string | null
           user_id?: string | null
         }
@@ -35,7 +36,7 @@ export type Database = {
           created_at?: string
           id?: string
           name?: string
-          props?: Json
+          props?: NonNullable<Json>
           session_id?: string | null
           user_id?: string | null
         }
@@ -51,6 +52,7 @@ export type Database = {
           user_id: string | null
           willing_to_pay: string | null
         }
+        ComputedFields: never
         Insert: {
           comment?: string | null
           created_at?: string
@@ -77,6 +79,7 @@ export type Database = {
           image_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           image_id: string
@@ -113,6 +116,7 @@ export type Database = {
           template_id: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -147,6 +151,7 @@ export type Database = {
           occurred_at: string
           processed_at: string
         }
+        ComputedFields: never
         Insert: {
           environment: string
           event_id: string
@@ -174,6 +179,7 @@ export type Database = {
           subscription_id: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           amount_minor?: number | null
           currency?: string | null
@@ -213,6 +219,7 @@ export type Database = {
           id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           charged_free: boolean
           created_at?: string
@@ -248,6 +255,7 @@ export type Database = {
           marketing_consent_at: string | null
           plan: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email?: string | null
@@ -283,10 +291,11 @@ export type Database = {
           template_id: string | null
           template_image_id: string | null
           thumbnail: string | null
-          transform: Json
+          transform: NonNullable<Json>
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           arc_degrees?: number | null
           candle_diameter_cm?: number | null
@@ -303,7 +312,7 @@ export type Database = {
           template_id?: string | null
           template_image_id?: string | null
           thumbnail?: string | null
-          transform?: Json
+          transform?: NonNullable<Json>
           updated_at?: string
           user_id?: string
         }
@@ -323,7 +332,7 @@ export type Database = {
           template_id?: string | null
           template_image_id?: string | null
           thumbnail?: string | null
-          transform?: Json
+          transform?: NonNullable<Json>
           updated_at?: string
           user_id?: string
         }
@@ -361,6 +370,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           cancel_at_period_end?: boolean
           created_at?: string
@@ -414,6 +424,7 @@ export type Database = {
           thumb_path: string | null
           title: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -464,6 +475,7 @@ export type Database = {
           title: string
           zip_path: string | null
         }
+        ComputedFields: never
         Insert: {
           aspect_ratio?: number | null
           cover_path?: string | null
@@ -510,6 +522,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role: Database["public"]["Enums"]["app_role"]
@@ -527,8 +540,8 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      admin_metrics: { Args: never; Returns: Json }
-      admin_pack_metrics: { Args: never; Returns: Json }
+      admin_metrics: { Args: Record<PropertyKey, never>; Returns: Json }
+      admin_pack_metrics: { Args: Record<PropertyKey, never>; Returns: Json }
       admin_set_plan: {
         Args: { _plan: string; _user_id: string }
         Returns: undefined
