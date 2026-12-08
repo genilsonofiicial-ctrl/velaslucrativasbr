@@ -143,6 +143,34 @@ export type Database = {
           },
         ]
       }
+      payment_customers: {
+        Row: {
+          email: string | null
+          environment: string
+          last_event_at: string
+          paddle_customer_id: string
+          updated_at: string
+          user_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          email?: string | null
+          environment: string
+          last_event_at: string
+          paddle_customer_id: string
+          updated_at?: string
+          user_id?: string | null
+        }
+        Update: {
+          email?: string | null
+          environment?: string
+          last_event_at?: string
+          paddle_customer_id?: string
+          updated_at?: string
+          user_id?: string | null
+        }
+        Relationships: []
+      }
       payment_events: {
         Row: {
           environment: string
@@ -553,6 +581,16 @@ export type Database = {
       admin_pack_metrics: { Args: Record<PropertyKey, never>; Returns: Json }
       admin_set_plan: {
         Args: { _plan: string; _user_id: string }
+        Returns: undefined
+      }
+      apply_customer_event: {
+        Args: {
+          _data: Json
+          _env: string
+          _event_id: string
+          _occurred: string
+          _type: string
+        }
         Returns: undefined
       }
       apply_payment_event: {

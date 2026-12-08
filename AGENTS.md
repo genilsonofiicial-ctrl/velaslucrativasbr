@@ -56,3 +56,4 @@ use the editor.
 - Art cache keys include identity and entitlement so changing accounts never restores another account's loaded image.
 - Export allowance uses a shared client constant and an atomic database function; keep both synchronized without resetting usage.
 - Platform-managed environment files contain only public configuration and must remain tracked for deployment; private credentials belong in the secret store, and the example contains names only.
+- Paddle webhooks are verified with the official SDK unmarshal on the raw body before parsing; customer events are mirrored only to payment_customers and linked to an account solely via an existing subscription.

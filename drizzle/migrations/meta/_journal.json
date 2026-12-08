@@ -92,6 +92,13 @@
       "when": 1796748406185,
       "tag": "0012_protect_profile_plan_updates",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1796752123208,
+      "tag": "0013_paddle_customers_and_canceled_access",
+      "breakpoints": true
     }
   ]
 }

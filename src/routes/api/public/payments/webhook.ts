@@ -11,6 +11,12 @@ export const Route = createFileRoute('/api/public/payments/webhook')({ server: {
   try {
     const event = eventSchema.parse(JSON.parse(body));
     const supported = ['subscription.created', 'subscription.updated', 'subscription.canceled', 'transaction.completed', 'transaction.payment_failed', 'transaction.canceled'];
+    if (event.event_type === 'customer.created' || event.event_type === 'customer.updated') {
+      const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
+      const { error } = await supabaseAdmin.rpc('apply_customer_event', { _event_id: event.event_id, _env: env, _type: event.event_type, _occurred: event.occurred_at, _data: event.data });
+      if (error) throw error;
+      return Response.json({ received: true });
+    }
     if (!supported.includes(event.event_type)) return Response.json({ received: true });
     if (event.event_type.startsWith('subscription.') || event.event_type === 'transaction.completed') {
       if (event.event_type === 'transaction.completed') validateSettledTransaction(event.data);
