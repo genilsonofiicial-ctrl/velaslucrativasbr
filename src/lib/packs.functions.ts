@@ -18,7 +18,7 @@ async function loadPack(ctx: Ctx, packId: string) {
     supabaseAdmin.from("profiles").select("email, plan, marketing_consent").eq("id", ctx.userId).maybeSingle(),
   ]);
   if (pack.error || !pack.data || !pack.data.is_active) throw new Error("Pack não encontrado.");
-  const { data: paid, error: accessError } = await supabaseAdmin.rpc("has_paid_access", { _user_id: ctx.userId, _env: billingEnvironment() });
+  const { data: paid, error: accessError } = await ctx.supabase.rpc("has_paid_access", { _user_id: ctx.userId, _env: billingEnvironment() });
   if (accessError) throw new Error("Não foi possível consultar seu acesso.");
   const plan: Plan = paid ? "pro" : "free";
   if (!canAccessPack(pack.data.is_premium, plan)) throw new Error("PREMIUM_LOCKED");

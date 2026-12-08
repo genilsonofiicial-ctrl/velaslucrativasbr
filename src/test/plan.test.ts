@@ -3,21 +3,21 @@ import { describe, expect, it } from "vitest";
 import { canExport, canUseTemplate, exportsLeft } from "@/lib/plan";
 
 describe("free plan limit", () => {
-  it("allows the 7th lifetime export on the free plan", () => {
-    expect(canExport(6, "free")).toBe(true);
+  it("allows the 15th lifetime export on the free plan", () => {
+    expect(canExport(14, "free")).toBe(true);
   });
-  it("blocks the 8th lifetime export on the free plan", () => {
-    expect(canExport(7, "free")).toBe(false);
+  it("blocks the 16th lifetime export on the free plan", () => {
+    expect(canExport(15, "free")).toBe(false);
   });
   it("visitors without login follow the free limit", () => {
-    expect(canExport(7, null)).toBe(false);
+    expect(canExport(15, null)).toBe(false);
   });
   it("Pro has no export limit", () => {
     expect(canExport(500, "pro")).toBe(true);
     expect(exportsLeft(3, "pro")).toBeNull();
   });
   it("shows exports left on free", () => {
-    expect(exportsLeft(3, "free")).toBe(4);
+    expect(exportsLeft(3, "free")).toBe(12);
   });
 });
 

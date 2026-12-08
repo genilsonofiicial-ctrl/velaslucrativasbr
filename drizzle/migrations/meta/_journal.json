@@ -71,6 +71,13 @@
       "when": 1795096651535,
       "tag": "0009_idempotent_payment_events",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1796747242994,
+      "tag": "0010_restrict_role_lookup_and_fifteen_exports",
+      "breakpoints": true
     }
   ]
 }

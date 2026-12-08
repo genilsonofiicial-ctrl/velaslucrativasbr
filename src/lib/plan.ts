@@ -1,8 +1,9 @@
 export type Plan = "free" | "pro";
 
-export const FREE_PRINT_EXPORTS = 7;
+import { FREE_PRINT_EXPORTS } from "@/lib/billing";
+export { FREE_PRINT_EXPORTS };
 
-/** Pode exportar? Pro: sempre. Grátis: até 7 exportações por conta. */
+/** Pode exportar? Pro: sempre. Grátis: até 15 exportações por conta. */
 export function canExport(exportsUsed: number, plan: Plan | null): boolean {
   if (plan === "pro") return true;
   return exportsUsed < FREE_PRINT_EXPORTS;

@@ -3,8 +3,9 @@ import { useEffect, useState } from "react";
 import type { ArtImage } from "@/lib/art-render";
 import { supabase } from "@/integrations/supabase/client";
 import { useStudio } from "@/stores/studio";
-import { getTemplateFileUrls } from "@/lib/template-files.functions";
+import { getTemplateFileUrls, getTemplateOriginalUrls } from "@/lib/template-files.functions";
 import { getPackImageUrls } from "@/lib/packs.functions";
+import { useAuth } from "@/hooks/useAuth";
 
 export function loadImage(url: string): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
@@ -21,7 +22,8 @@ const cache = new Map<string, ArtImage>();
 async function blobFromStorage(bucket: "templates" | "user-images", path: string): Promise<Blob> {
   let data: Blob | null = null;
   if (bucket === "templates") {
-    const urls = await getTemplateFileUrls({ data: { paths: [path] } }).catch(() => ({}) as Record<string, string>);
+    let urls = await getTemplateFileUrls({ data: { paths: [path] } });
+    if (!urls[path]) urls = await getTemplateOriginalUrls({ data: { paths: [path] } });
     if (urls[path]) {
       const res = await fetch(urls[path]);
       if (res.ok) data = await res.blob();
@@ -48,10 +50,12 @@ interface State {
 
 /** Carrega a arte escolhida (modelo ou imagem própria) pronta para desenhar. */
 export function useArtImage(): State {
+  const { user, plan } = useAuth();
+  const scope = `${user?.id ?? "anonymous"}:${plan ?? "free"}`;
   const template = useStudio((s) => s.template);
   const custom = useStudio((s) => s.custom);
 
-  const key = custom
+  const imageKey = custom
     ? custom.objectUrl
       ? `u:${custom.objectUrl}`
       : custom.path
@@ -62,6 +66,7 @@ export function useArtImage(): State {
         ? `i:${template.imageId}`
         : `t:${template.imagePath}`
       : null;
+  const key = imageKey ? `${scope}:${imageKey}` : null;
 
   const [state, setState] = useState<State>({ key: null, image: null, loading: false, error: null });
 
@@ -122,5 +127,6 @@ export function useArtImage(): State {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key]);
 
-  return state;
+  // Never show an image from the previous identity while the next effect loads.
+  return state.key === key ? state : { key, image: null, loading: Boolean(key), error: null };
 }

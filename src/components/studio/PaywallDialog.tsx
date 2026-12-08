@@ -33,7 +33,7 @@ export function PaywallDialog({ reason, onClose }: { reason: PaywallReason | nul
             <Crown className="size-7" />
           </div>
           <DialogTitle className="text-center font-display text-2xl text-primary">
-            {reason === "premium" ? "Este modelo é do plano Pro" : "Você usou suas 7 exportações gratuitas"}
+            {reason === "premium" ? "Este modelo é do plano Pro" : `Você usou suas ${FREE_PRINT_EXPORTS} exportações gratuitas`}
           </DialogTitle>
           <DialogDescription className="text-center">
             {reason === "premium"

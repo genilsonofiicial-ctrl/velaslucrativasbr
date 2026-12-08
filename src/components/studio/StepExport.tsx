@@ -29,7 +29,7 @@ import { deliverFile, downloadBlob, slugify } from "@/lib/download";
 import { buildPrintPdf } from "@/lib/pdf";
 import { useBilling } from "@/hooks/useBilling";
 import { authorizeExport } from "@/lib/billing.functions";
-import { billingEnvironment } from "@/lib/billing";
+import { billingEnvironment, FREE_PRINT_EXPORTS } from "@/lib/billing";
 import { projectPayload } from "@/lib/projects";
 import { extensionFor } from "@/lib/upload";
 import { cn } from "@/lib/utils";
@@ -326,7 +326,7 @@ export function StepExport() {
             <Palette /> Levar para o Canva
           </Button>
 
-          {!user && <Button asChild variant="gold" className="w-full"><Link to="/entrar" search={{ redirect: "/estudio" }}>Entrar para usar minhas 7 exportações grátis</Link></Button>}
+          {!user && <Button asChild variant="gold" className="w-full"><Link to="/entrar" search={{ redirect: "/estudio" }}>Entrar para usar minhas {FREE_PRINT_EXPORTS} exportações grátis</Link></Button>}
           {billing.isError && <p className="text-sm text-destructive">Não foi possível consultar seu acesso. Tente novamente.</p>}
           {authorizedFile && <Button variant="gold" className="w-full" onClick={() => { void deliverFile(authorizedFile.blob, authorizedFile.filename); }}>Salvar arquivo autorizado</Button>}
           <p className="text-center text-xs text-muted-foreground">Uma edição é consumida ao autorizar a exportação PDF ou PNG. Ajustes e prévias não gastam usos. A franquia não renova mensalmente.</p>

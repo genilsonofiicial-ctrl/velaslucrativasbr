@@ -1,6 +1,6 @@
 import { createServerFn } from '@tanstack/react-start';
 import { z } from 'zod';
-import { billingEnvironment } from '@/lib/billing';
+import { billingEnvironment, FREE_PRINT_EXPORTS } from '@/lib/billing';
 import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
 const environment = z.enum(['sandbox', 'live']);
 function serverEnvironment(): 'sandbox' | 'live' { return billingEnvironment(); }
@@ -14,7 +14,7 @@ export const getBilling = createServerFn({ method: 'POST' }).middleware([require
     context.supabase.from('payment_history').select('*').eq('user_id', context.userId).eq('environment', env).order('occurred_at', { ascending: false }).limit(10),
   ]);
   if (access.error || usage.error || subscription.error || payments.error) throw new Error('Não foi possível consultar seu acesso.');
-  return { paid: access.data === true, used: usage.count ?? 0, remaining: Math.max(0, 7 - (usage.count ?? 0)), subscription: subscription.data, payments: payments.data ?? [] };
+  return { paid: access.data === true, used: usage.count ?? 0, remaining: Math.max(0, FREE_PRINT_EXPORTS - (usage.count ?? 0)), subscription: subscription.data, payments: payments.data ?? [] };
 });
 export const authorizeExport = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).inputValidator((d: unknown) => z.object({ exportId: z.string().uuid(), format: z.enum(['pdf', 'png']), environment, templateId: z.string().uuid().nullable() }).parse(d)).handler(async ({ data, context }) => {
   const env = verifiedEnvironment(data.environment);

@@ -7,6 +7,7 @@
 - [ ] Auditar os quatro buckets e corrigir somente permissões inadequadas confirmadas
 - [ ] Aumentar a franquia para 15 exportações sem zerar usos existentes
 - [ ] Executar testes de segurança e regressão; relatar limites e ações manuais
+- [ ] Confirmar o administrador informado e validar o painel sem alterar sua conta
 
 ## Evolução SaaS — implementação aprovada
 - [x] Diagnosticar editor, projetos, biblioteca, regras atuais e situação dos pagamentos
