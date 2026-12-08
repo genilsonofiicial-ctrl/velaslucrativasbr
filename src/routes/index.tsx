@@ -1,3 +1,4 @@
+import { SUBSCRIPTION_SALES_OPEN } from '@/lib/sales';
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight, Download, Palette, Ruler, ShieldCheck } from "lucide-react";
 
@@ -64,7 +65,7 @@ function Index() {
                 Começar a criar <ArrowRight />
               </Link>
             </Button>
-            <Button asChild variant="gold" className="ml-3 mt-4"><Link to="/planos">Planos e preços</Link></Button>
+            {SUBSCRIPTION_SALES_OPEN && <Button asChild variant="gold" className="ml-3 mt-4"><Link to="/planos">Planos e preços</Link></Button>}
           </div>
           <div className="relative">
             <div className="absolute -inset-3 rounded-[2rem] border border-gold/40" aria-hidden />

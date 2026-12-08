@@ -1,3 +1,4 @@
+import { SUBSCRIPTION_SALES_OPEN } from '@/lib/sales';
 import { useEffect } from "react";
 import { Link } from "@tanstack/react-router";
 import { Crown } from "lucide-react";
@@ -42,7 +43,7 @@ export function PaywallDialog({ reason, onClose }: { reason: PaywallReason | nul
           </DialogDescription>
         </DialogHeader>
         <div className="space-y-2">
-          <Button asChild variant="gold" size="lg" className="w-full"><Link to="/planos">Ver mensal e anual</Link></Button>
+          {SUBSCRIPTION_SALES_OPEN ? <Button asChild variant="gold" size="lg" className="w-full"><Link to="/planos">Ver mensal e anual</Link></Button> : <p className="text-center text-sm text-muted-foreground">Os planos pagos estão temporariamente indisponíveis.</p>}
           {!user && (
             <Button asChild variant="outline" size="lg" className="w-full">
               <Link to="/entrar" search={{ redirect: "/estudio" }}>

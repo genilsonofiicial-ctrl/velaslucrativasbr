@@ -23,7 +23,9 @@ export const authorizeExport = createServerFn({ method: 'POST' }).middleware([re
   if (error) throw new Error('Não foi possível autorizar a exportação. Tente novamente.');
   return z.object({ ok: z.boolean(), reason: z.enum(['premium', 'limit']).optional(), remaining: z.number().optional(), paid: z.boolean().optional() }).parse(result);
 });
+import { SUBSCRIPTION_SALES_OPEN } from '@/lib/sales';
 export const checkoutDetails = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).inputValidator((d: unknown) => z.object({ priceId: z.enum(['studio_velas_monthly', 'studio_velas_annual']), environment }).parse(d)).handler(async ({ data, context }) => {
+  if (!SUBSCRIPTION_SALES_OPEN) throw new Error('Os planos pagos estão temporariamente indisponíveis.');
   const env = verifiedEnvironment(data.environment);
   const { paymentFetch } = await import('@/lib/payments.server');
   const result = await paymentFetch(env, `/prices?external_id=${encodeURIComponent(data.priceId)}`);
