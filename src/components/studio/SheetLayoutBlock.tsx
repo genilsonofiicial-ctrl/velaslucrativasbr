@@ -7,6 +7,7 @@ import { renderArtCanvas, type ArtImage, type ArtTransform } from "@/lib/art-ren
 import { MSG_TOO_BIG_FOR_SHEET, SHEETS, extraCopiesFit, formatCm, packSheet, type Sheet } from "@/lib/candle";
 import { deliverFile } from "@/lib/download";
 import { buildSheetPdf } from "@/lib/pdf";
+import { useSheetStore } from "@/stores/sheet";
 
 /** iPhones não desenham imagens acima de ~16 milhões de pixels; dividimos esse limite entre as estampas. */
 const MAX_PIXELS = 16_000_000;
@@ -25,13 +26,12 @@ interface Props {
   onDownloaded: () => void;
 }
 
-interface SheetItem { id: number; w: number; h: number; canvas: HTMLCanvasElement; thumb: string }
-
-let nextId = 1;
 
 /** Folha com várias estampas (tamanhos diferentes): download sem cobrança e sem desconto de exportação nesta fase. */
 export function SheetLayoutBlock({ image, transform, artW, artH, sheet, printerMarginCm, cutMarks, canDownload, filename, onDownloaded }: Props) {
-  const [items, setItems] = useState<SheetItem[]>([]);
+  const items = useSheetStore(s => s.items);
+  const addItem = useSheetStore(s => s.add);
+  const removeItem = useSheetStore(s => s.remove);
   const [pdf, setPdf] = useState<Blob | null>(null);
   const [preparing, setPreparing] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -49,7 +49,8 @@ export function SheetLayoutBlock({ image, transform, artW, artH, sheet, printerM
       const dpi = Math.min(300, Math.floor(Math.sqrt(budget / ((artW / 2.54) * (artH / 2.54)))));
       const canvas = renderArtCanvas(image, artW, artH, transform, dpi, "#ffffff");
       const thumb = renderArtCanvas(image, artW, artH, transform, 40, "#ffffff").toDataURL("image/jpeg", 0.7);
-      setItems(list => [...list, { id: nextId++, w: artW, h: artH, canvas, thumb }]);
+      addItem({ w: artW, h: artH, canvas, thumb });
+      toast.success("Estampa adicionada à folha. Volte às etapas para escolher outra.");
     } catch {
       toast.error("Não foi possível adicionar a estampa. Tente de novo.");
     }
@@ -100,7 +101,7 @@ export function SheetLayoutBlock({ image, transform, artW, artH, sheet, printerM
         </p>
       )}
       <Button variant="gold" className="mt-3" onClick={add} disabled={!aloneFit || moreFit === 0}>
-        <Plus /> Adicionar à folha {SHEETS[sheet].label}
+        <Plus /> {items.length ? "Adicionar outra estampa" : `Adicionar à folha ${SHEETS[sheet].label}`}
       </Button>
 
       {items.length > 0 && (
@@ -129,7 +130,7 @@ export function SheetLayoutBlock({ image, transform, artW, artH, sheet, printerM
             {items.map((it, i) => (
               <li key={it.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
                 <span className="min-w-0 truncate">{i + 1}. Estampa {formatCm(it.w)} × {formatCm(it.h)} cm</span>
-                <Button variant="outline" size="sm" onClick={() => setItems(l => l.filter(x => x.id !== it.id))} aria-label={`Remover estampa ${i + 1}`}>
+                <Button variant="outline" size="sm" onClick={() => removeItem(it.id)} aria-label={`Remover estampa ${i + 1}`}>
                   <Trash2 /> Remover
                 </Button>
               </li>
