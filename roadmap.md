@@ -7,7 +7,7 @@
 - [x] Vincular acesso e renovação à liquidação confirmada, com idempotência e sem mudanças de preço
 - [x] Testar controles financeiros e abertura dos dois checkouts; documentar testes manuais
 - [ ] Concluir compras cartão/PayPal/Pix e ciclo financeiro no provedor — bloqueado: interação manual no checkout e ativação dos métodos
-- [ ] Criar compra avulsa — bloqueado: aguarda produto e valor informados pelo usuário
+- [ ] Criar compra avulsa com os valores informados de R$ 19,90 e R$ 199,00 — bloqueado: confirmar acesso por 1/12 meses sem renovação ou somente assinaturas com Pix Automático
 
 ## Auditoria de segurança — dezembro de 2026
 - [x] Restringir originais premium sem bloquear capas, miniaturas e modelos gratuitos
