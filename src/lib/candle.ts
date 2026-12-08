@@ -218,3 +218,58 @@ export function layoutSheet(artW: number, artH: number, sheet: Sheet, printerMar
   }
   return best;
 }
+
+export interface PackPlacement { index: number; x: number; y: number; w: number; h: number; rotated: boolean }
+export interface PackResult { fits: boolean; orientation: Orientation; placements: PackPlacement[] }
+
+/**
+ * Distribui estampas de tamanhos diferentes na folha (cm), em prateleiras, sem mudar o tamanho de nenhuma.
+ * Pode girar 90° uma estampa para aproveitar espaço. Testa folha em pé e deitada; fits=false se alguma não couber.
+ */
+export function packSheet(items: { w: number; h: number }[], sheet: Sheet, printerMarginCm: number, gapCm = 0.3): PackResult {
+  const eps = 1e-9;
+  const s = SHEETS[sheet];
+  const fallback: PackResult = { fits: false, orientation: "portrait", placements: [] };
+  for (const orientation of ["portrait", "landscape"] as const) {
+    const pageW = orientation === "portrait" ? s.w : s.h;
+    const pageH = orientation === "portrait" ? s.h : s.w;
+    const uw = pageW - 2 * printerMarginCm;
+    const uh = pageH - 2 * printerMarginCm;
+    if (uw <= 0 || uh <= 0) continue;
+    const order = items.map((it, index) => ({ ...it, index })).sort((a, b) => Math.max(b.w, b.h) - Math.max(a.w, a.h));
+    const shelves: { y: number; h: number; x: number }[] = [];
+    const placed: PackPlacement[] = [];
+    let ok = true;
+    for (const it of order) {
+      const opts = [{ w: it.w, h: it.h, rotated: false }, { w: it.h, h: it.w, rotated: true }];
+      let done = false;
+      for (const sh of shelves) {
+        const o = opts.filter(v => v.h <= sh.h + eps && sh.x + v.w <= uw + eps).sort((a, b) => b.h - a.h)[0];
+        if (o) { placed.push({ index: it.index, x: sh.x, y: sh.y, w: o.w, h: o.h, rotated: o.rotated }); sh.x += o.w + gapCm; done = true; break; }
+      }
+      if (!done) {
+        const last = shelves[shelves.length - 1];
+        const y = last ? last.y + last.h + gapCm : 0;
+        const o = opts.filter(v => v.w <= uw + eps && y + v.h <= uh + eps).sort((a, b) => a.h - b.h)[0];
+        if (!o) { ok = false; break; }
+        shelves.push({ y, h: o.h, x: o.w + gapCm });
+        placed.push({ index: it.index, x: 0, y, w: o.w, h: o.h, rotated: o.rotated });
+      }
+    }
+    if (!ok) continue;
+    const maxX = Math.max(0, ...placed.map(p => p.x + p.w));
+    const maxY = Math.max(0, ...placed.map(p => p.y + p.h));
+    const ox = printerMarginCm + (uw - maxX) / 2;
+    const oy = printerMarginCm + (uh - maxY) / 2;
+    const placements = placed.map(p => ({ ...p, x: p.x + ox, y: p.y + oy })).sort((a, b) => a.index - b.index);
+    return { fits: true, orientation, placements };
+  }
+  return fallback;
+}
+
+/** Quantas cópias extras de uma estampa w×h ainda cabem junto das atuais (máx. 60). */
+export function extraCopiesFit(items: { w: number; h: number }[], w: number, h: number, sheet: Sheet, printerMarginCm: number): number {
+  let n = 0;
+  while (n < 60 && packSheet([...items, ...Array.from({ length: n + 1 }, () => ({ w, h }))], sheet, printerMarginCm).fits) n++;
+  return n;
+}

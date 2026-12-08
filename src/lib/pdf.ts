@@ -1,4 +1,4 @@
-import { formatCm, type Orientation, type Sheet, type SheetLayout } from "@/lib/candle";
+import { formatCm, type Orientation, type Sheet } from "@/lib/candle";
 
 export const CALIBRATION_CAPTION =
   "Confira com uma régua: deve medir 5 cm. Se não medir, imprima em 100% / tamanho real, sem 'ajustar à página'";
@@ -92,14 +92,12 @@ export async function buildPrintPdf(o: PdfOptions): Promise<Blob> {
 }
 
 interface SheetPdfOptions {
-  artCanvas: HTMLCanvasElement;
-  artW: number;
-  artH: number;
   sheet: Sheet;
+  orientation: Orientation;
   printerMarginCm: number;
   cutMarks: boolean;
-  layout: SheetLayout;
-  filled: boolean[];
+  /** Estampas já posicionadas (cm). rotated = girar a arte 90° no encaixe. */
+  items: { canvas: HTMLCanvasElement; x: number; y: number; w: number; h: number; rotated: boolean }[];
 }
 
 function rotateCanvas90(src: HTMLCanvasElement): HTMLCanvasElement {
@@ -118,19 +116,18 @@ function rotateCanvas90(src: HTMLCanvasElement): HTMLCanvasElement {
 export async function buildSheetPdf(o: SheetPdfOptions): Promise<Blob> {
   const { jsPDF } = await import("jspdf");
   const fmt = o.sheet === "A4" ? "a4" : "letter";
-  const orientation = o.layout.orientation;
+  const orientation = o.orientation;
   const doc = new jsPDF({ unit: "cm", format: fmt, orientation, compress: true });
   const pageW = doc.internal.pageSize.getWidth();
   const pageH = doc.internal.pageSize.getHeight();
   const pm = o.printerMarginCm;
   const usable = { x: pm, y: pm, w: pageW - 2 * pm, h: pageH - 2 * pm };
-  const canvas = o.layout.rotated ? rotateCanvas90(o.artCanvas) : o.artCanvas;
-  const data = canvas.toDataURL("image/jpeg", 0.92);
-  o.layout.slots.forEach((s, i) => {
-    if (o.filled[i]) doc.addImage(data, "JPEG", s.x, s.y, s.w, s.h, "arte", "FAST");
+  o.items.forEach((it, i) => {
+    const data = (it.rotated ? rotateCanvas90(it.canvas) : it.canvas).toDataURL("image/jpeg", 0.92);
+    doc.addImage(data, "JPEG", it.x, it.y, it.w, it.h, `arte${i}`, "FAST");
   });
 
-  const slots = o.layout.slots;
+  const slots = o.items;
   const minX = Math.min(...slots.map((s) => s.x));
   const minY = Math.min(...slots.map((s) => s.y));
   const maxX = Math.max(...slots.map((s) => s.x + s.w));
@@ -179,7 +176,7 @@ export async function buildSheetPdf(o: SheetPdfOptions): Promise<Blob> {
     doc.setFontSize(7);
     doc.setTextColor(120);
     doc.text(
-      `Stúdio Velas Lucrativas · arte ${formatCm(o.artW)} × ${formatCm(o.artH)} cm · imprima em tamanho real (100%)`,
+      `Stúdio Velas Lucrativas · ${o.items.length} ${o.items.length === 1 ? "estampa" : "estampas"} · imprima em tamanho real (100%)`,
       pageW / 2,
       pageH - Math.max(0.3, pm / 2 - 0.1),
       { align: "center" },

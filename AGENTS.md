@@ -58,5 +58,5 @@ use the editor.
 - Export allowance uses a shared client constant and an atomic database function; keep both synchronized without resetting usage.
 - Platform-managed environment files contain only public configuration and must remain tracked for deployment; private credentials belong in the secret store, and the example contains names only.
 - Paddle webhooks are verified with the official SDK unmarshal on the raw body before parsing; customer events are mirrored only to payment_customers and linked to an account solely via an existing subscription.
-- Multi-print sheet layout uses pure `layoutSheet` in `src/lib/candle.ts` and `buildSheetPdf` in `src/lib/pdf.ts`; `buildPrintPdf` stays untouched so the single-art PDF is unchanged.
+- Multi-print sheet holds a session-only list of individually sized prints packed by pure `packSheet` (plus legacy `layoutSheet`) in `src/lib/candle.ts` and `buildSheetPdf` in `src/lib/pdf.ts`; `buildPrintPdf` stays untouched so the single-art PDF is unchanged.
 - The "Folha com várias estampas" download requires the same sign-in as other exports but skips `authorizeExport` by business decision; add a limit there if one is ever needed.

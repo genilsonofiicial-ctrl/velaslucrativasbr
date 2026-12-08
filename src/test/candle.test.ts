@@ -4,6 +4,8 @@ import {
   MSG_MARGIN_TOO_BIG,
   MSG_TOO_BIG_FOR_SHEET,
   calculateCandle,
+  extraCopiesFit,
+  packSheet,
   cmToPx,
   effectiveDpi,
   formatCm,
@@ -143,5 +145,30 @@ describe("layoutSheet", () => {
         const overlap = a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
         expect(overlap).toBe(false);
       }
+  });
+});
+
+describe("packSheet", () => {
+  const inside = (p: { x: number; y: number; w: number; h: number }, W: number, H: number, m: number) =>
+    p.x >= m - 1e-9 && p.y >= m - 1e-9 && p.x + p.w <= W - m + 1e-9 && p.y + p.h <= H - m + 1e-9;
+  it("encaixa tamanhos diferentes sem sobrepor e dentro da A4", () => {
+    const items = [{ w: 18, h: 8 }, { w: 9, h: 6 }, { w: 6, h: 9 }, { w: 5, h: 5 }];
+    const r = packSheet(items, "A4", 1);
+    expect(r.fits).toBe(true);
+    const W = r.orientation === "portrait" ? 21 : 29.7, H = r.orientation === "portrait" ? 29.7 : 21;
+    r.placements.forEach((p, i) => {
+      expect(inside(p, W, H, 1)).toBe(true);
+      const it = items[p.index]!;
+      expect([p.w, p.h].sort()).toEqual([it.w, it.h].sort());
+      r.placements.slice(i + 1).forEach(q => {
+        expect(p.x + p.w <= q.x || q.x + q.w <= p.x || p.y + p.h <= q.y || q.y + q.h <= p.y).toBe(true);
+      });
+    });
+  });
+  it("recusa quando não cabe", () => {
+    expect(packSheet([{ w: 30, h: 30 }], "A4", 1).fits).toBe(false);
+  });
+  it("conta cópias extras", () => {
+    expect(extraCopiesFit([], 9, 6, "A4", 1)).toBeGreaterThanOrEqual(6);
   });
 });
