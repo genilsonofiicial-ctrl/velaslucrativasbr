@@ -1,5 +1,11 @@
 # Folha com várias estampas (passo 4 — Exportar)
 
+## O que mudou nesta revisão
+- A folha múltipla tem downloads ilimitados: não chama `authorizeExport` e não consome as 15 exportações gratuitas.
+- O botão "Baixar folha (PDF)" baixa direto, sem paywall. No celular continua o segundo toque, que é necessário para o arquivo ser salvo.
+- O botão "Baixar PDF" atual e sua cobrança continuam iguais.
+- O bloco recebe só a função de entrega do arquivo, sem a de autorização.
+
 ## O que foi conferido no código
 - `StepExport` obtém `calc = useCandleCalc()`, `result = calc.ok ? calc.result : null`, `inputs = useStudio(s => s.inputs)`, `parsed = parseStudioInputs(inputs)` (margem em `parsed.input.printerMarginCm`), `transform = useStudio(s => s.transform)` e a imagem por `useArtImage()`.
 - A arte é desenhada com `renderArtCanvas(image, artWidth, artHeight, transform, dpi, "#ffffff")`; o dpi vem de `MAX_PIXELS = 16_000_000` (limite do iPhone), no máximo 300.
@@ -11,14 +17,14 @@
 2. **Reaproveitar sem alterar `buildPrintPdf`**: crio funções internas novas em `pdf.ts` (quadrado de calibração e rodapé) usadas apenas por `buildSheetPdf`, com o mesmo texto e as mesmas medidas. `buildPrintPdf` fica intacta, ao custo de uma pequena repetição de código.
 3. **Calibração**: a grade costuma ocupar a folha toda, então o quadrado vai quase sempre para a página 2, com o mesmo aviso de hoje. Só fica na página 1 se sobrar uma faixa livre de pelo menos 5,2 cm acima da grade.
 4. **Estampa girada**: o canvas é gerado uma única vez e girado 90° em outro canvas com o mesmo número de pixels, então o limite do iPhone é respeitado. No PDF a mesma imagem é reaproveitada em todos os encaixes (um único alias no jsPDF), então o arquivo não cresce com a quantidade.
-5. **Cobrança**: `authorizeExport` aceita o formato "pdf"; a folha usa `format: "pdf"`, então 1 download = 1 exportação, sem mudar o servidor nem o banco.
+5. **Cobrança**: nenhuma nesta fase. A folha múltipla não passa por `authorizeExport`, então um limite futuro terá de ser adicionado nesse botão.
 
 ## Arquivos
 - `src/lib/candle.ts`: nova função pura `layoutSheet` (calculateCandle não muda).
 - `src/test/candle.test.ts`: novos testes de `layoutSheet`.
 - `src/lib/pdf.ts`: nova `buildSheetPdf` e funções internas novas.
 - `src/components/studio/SheetLayoutBlock.tsx` (novo): o bloco da tela.
-- `src/components/studio/StepExport.tsx`: só monta o bloco abaixo do PDF e repassa o que ele precisa (imagem, transform, medidas, folha, margem, marcas de corte, função de autorizar e entregar).
+- `src/components/studio/StepExport.tsx`: só monta o bloco abaixo do PDF e repassa o que ele precisa (imagem, transform, medidas, folha, margem, marcas de corte e a função de entrega do arquivo).
 
 ## Cálculo — layoutSheet(artW, artH, sheet, printerMarginCm, gapCm = 0.3)
 ```text
@@ -43,12 +49,13 @@ Recebe `{ artCanvas, artW, artH, sheet, printerMarginCm, cutMarks, layout, fille
 - Prévia em escala (SVG com viewBox em cm): folha, área útil tracejada e encaixes em linha fina; encaixes preenchidos mostram uma miniatura de baixa resolução da arte atual.
 - Todos começam preenchidos. Clicar num encaixe (botão acessível com aria-pressed) esvazia ou preenche. Botão outline "Preencher todos" e contador "X de Y encaixes usados".
 - O estado dos encaixes volta a "todos preenchidos" quando mudam as medidas, a folha ou a margem.
-- "Baixar folha (PDF)" (gold): o PDF é preparado antes do clique como o atual (canvas com dpi limitado por MAX_PIXELS), fica desativado com 0 encaixes usados e segue o mesmo fluxo: login, `authorizeExport`, paywall, segundo toque no celular e evento `export_pdf` com `sheet_multi: true`.
+- "Baixar folha (PDF)" (gold): o PDF é preparado antes do clique, como o atual (canvas com dpi limitado por MAX_PIXELS). O botão fica desativado com 0 encaixes usados e baixa direto, sem login nem cobrança; no celular, um segundo toque salva o arquivo. Registra o evento `export_sheet_pdf` com `track()` só para estatística, sem efeito na franquia.
 
 ## Riscos
 - Memória no celular: um canvas extra do mesmo tamanho do atual; a prévia usa só uma miniatura.
 - Arte não retangular ou transparente: o PDF usa fundo branco, como hoje.
 - Medidas muito próximas do limite podem mudar a contagem por arredondamento; a tolerância e os testes cobrem isso.
+- Por ser ilimitada, a folha múltipla permite imprimir sem gastar a franquia; essa é a decisão desta fase.
 - A pausa nas vendas e o limite de 15 exportações gratuitas continuam como estão.
 
 ## Verificação após aprovação
