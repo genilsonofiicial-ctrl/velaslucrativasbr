@@ -171,6 +171,8 @@ export type Database = {
       payment_history: {
         Row: {
           amount_minor: number | null
+          billing_period_end: string | null
+          billing_period_start: string | null
           currency: string | null
           environment: string
           id: string
@@ -182,6 +184,8 @@ export type Database = {
         ComputedFields: never
         Insert: {
           amount_minor?: number | null
+          billing_period_end?: string | null
+          billing_period_start?: string | null
           currency?: string | null
           environment: string
           id: string
@@ -192,6 +196,8 @@ export type Database = {
         }
         Update: {
           amount_minor?: number | null
+          billing_period_end?: string | null
+          billing_period_start?: string | null
           currency?: string | null
           environment?: string
           id?: string
@@ -364,6 +370,7 @@ export type Database = {
           last_event_at: string
           paddle_customer_id: string
           paddle_subscription_id: string
+          paid_through: string | null
           price_id: string
           product_id: string
           status: string
@@ -381,6 +388,7 @@ export type Database = {
           last_event_at: string
           paddle_customer_id: string
           paddle_subscription_id: string
+          paid_through?: string | null
           price_id: string
           product_id: string
           status: string
@@ -397,6 +405,7 @@ export type Database = {
           last_event_at?: string
           paddle_customer_id?: string
           paddle_subscription_id?: string
+          paid_through?: string | null
           price_id?: string
           product_id?: string
           status?: string

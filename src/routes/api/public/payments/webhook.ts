@@ -1,5 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { z } from 'zod';
+import { isSubscriptionPrice, validateSettledTransaction } from '@/lib/payment-event';
 const eventSchema = z.object({ event_id: z.string(), event_type: z.string(), occurred_at: z.string().datetime(), data: z.record(z.string(), z.any()) });
 export const Route = createFileRoute('/api/public/payments/webhook')({ server: { handlers: { POST: async ({ request }) => {
   const env = new URL(request.url).searchParams.get('env');
@@ -11,12 +12,13 @@ export const Route = createFileRoute('/api/public/payments/webhook')({ server: {
     const event = eventSchema.parse(JSON.parse(body));
     const supported = ['subscription.created', 'subscription.updated', 'subscription.canceled', 'transaction.completed', 'transaction.payment_failed', 'transaction.canceled'];
     if (!supported.includes(event.event_type)) return Response.json({ received: true });
-    if (event.event_type.startsWith('subscription.')) {
+    if (event.event_type.startsWith('subscription.') || event.event_type === 'transaction.completed') {
+      if (event.event_type === 'transaction.completed') validateSettledTransaction(event.data);
       const item = event.data['items']?.[0];
       const priceId = item?.price?.import_meta?.external_id;
       let productId = item?.product?.import_meta?.external_id;
       if (!productId && item?.price?.product_id) productId = (await paymentFetch(env, `/products/${item.price.product_id}`)).data?.import_meta?.external_id;
-      if (productId !== 'studio_velas_access' || !['studio_velas_monthly', 'studio_velas_annual'].includes(priceId)) throw new Error('Unknown subscription catalog');
+      if (productId !== 'studio_velas_access' || !isSubscriptionPrice(priceId)) throw new Error('Unknown subscription catalog');
       event.data['app_product_id'] = productId;
       event.data['app_price_id'] = priceId;
     }

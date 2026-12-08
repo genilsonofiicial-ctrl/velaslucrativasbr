@@ -1,13 +1,23 @@
 # Roadmap
 
+## Checkout inteligente — dezembro de 2026
+- [x] Revisar integração e catálogo Paddle; consultar documentação oficial de Pix e métodos elegíveis
+- [x] Preservar checkout automático sem lista fixa de métodos; documentar limitações externas
+- [ ] Habilitar e confirmar Pix/PayPal/carteiras na conta — bloqueado: configurações de métodos indisponíveis pelas ferramentas; exige painel Paddle
+- [x] Vincular acesso e renovação à liquidação confirmada, com idempotência e sem mudanças de preço
+- [x] Testar controles financeiros e abertura dos dois checkouts; documentar testes manuais
+- [ ] Concluir compras cartão/PayPal/Pix e ciclo financeiro no provedor — bloqueado: interação manual no checkout e ativação dos métodos
+- [ ] Criar compra avulsa — bloqueado: aguarda produto e valor informados pelo usuário
+
 ## Auditoria de segurança — dezembro de 2026
-- [ ] Restringir originais premium sem bloquear capas, miniaturas e modelos gratuitos
-- [ ] Restringir consultas de papéis de terceiros preservando administradores e RLS
-- [ ] Retirar ambientes reais do versionamento, manter exemplo e inspecionar histórico
-- [ ] Auditar os quatro buckets e corrigir somente permissões inadequadas confirmadas
-- [ ] Aumentar a franquia para 15 exportações sem zerar usos existentes
-- [ ] Executar testes de segurança e regressão; relatar limites e ações manuais
-- [ ] Confirmar o administrador informado e validar o painel sem alterar sua conta
+- [x] Restringir originais premium sem bloquear capas, miniaturas e modelos gratuitos
+- [x] Restringir consultas de papéis de terceiros preservando administradores e RLS
+- [x] Manter exemplo sem valores e inspecionar histórico (nenhuma chave privada identificada)
+- [ ] Retirar ambientes e alterar .gitignore — bloqueado: plataforma exige ambientes rastreados e gerencia .gitignore; configurações públicas preservadas
+- [x] Auditar os quatro buckets e corrigir somente permissões inadequadas confirmadas
+- [x] Aumentar a franquia para 15 exportações sem zerar usos existentes
+- [x] Executar testes de segurança e regressão; relatar limites e ações manuais
+- [x] Confirmar o administrador informado e validar o painel sem alterar sua conta
 
 ## Evolução SaaS — implementação aprovada
 - [x] Diagnosticar editor, projetos, biblioteca, regras atuais e situação dos pagamentos
@@ -18,8 +28,8 @@
 - [x] Implementar mensal R$ 19,90 e anual R$ 199,00, checkout e assinatura verificada
 - [x] Adicionar conta, assinatura, comparação de preços e mensagens de conversão
 - [x] Executar 35 testes unitários essenciais e verificar planos, biblioteca e proteção de rotas em desktop/celular
-- [ ] Validar cadastro, sete exportações reais, projetos, favoritos, uploads e isolamento entre contas — bloqueado: criação da conta de teste recusada
-- [ ] Validar checkout mensal/anual, confirmação, renovação e cancelamento reais de teste — bloqueado: conta de teste não autorizada; não foram simulados pagamentos
+- [ ] Completar cadastro com e-mail, projetos/favoritos/uploads entre contas — bloqueado: validação manual de e-mail e contas; exportação, painel e controles de acesso já verificados nesta auditoria
+- [ ] Validar liquidação, renovação e cancelamento reais de teste — bloqueado: checkout manual; abertura mensal/anual e lógica isolada já verificadas
 - [ ] Habilitar cobranças reais após publicação, verificação e aprovação externa
 
 ## Feito

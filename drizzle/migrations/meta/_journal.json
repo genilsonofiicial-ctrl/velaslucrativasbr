@@ -78,6 +78,20 @@
       "when": 1796747242994,
       "tag": "0010_restrict_role_lookup_and_fifteen_exports",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1796748054397,
+      "tag": "0011_require_settled_subscription_period",
+      "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1796748406185,
+      "tag": "0012_protect_profile_plan_updates",
+      "breakpoints": true
     }
   ]
 }

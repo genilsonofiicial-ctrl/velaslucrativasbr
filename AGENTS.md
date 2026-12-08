@@ -32,7 +32,7 @@ use the editor.
 ## Project rules
 
 - Admin rights live only in `public.user_roles` checked via `public.has_role()`; never add a role/admin flag to `profiles` — a user-editable row would allow privilege escalation.
-- `profiles.plan` is writable only by the backend: `authenticated` has column-level UPDATE on `email` only, so users cannot upgrade themselves.
+- `profiles.plan` is backend-only: clients can update email and marketing consent but not protected fields; an invoker trigger also rejects direct anon/authenticated plan changes if table-wide grants are restored, while security-definer admin updates remain valid.
 - Signed-in-only pages live under `src/routes/_authenticated/` (client-only gate redirecting to `/entrar`); Estúdio and Biblioteca stay public top-level routes so they work without login.
 - Session state comes from `useAuth` (`src/hooks/useAuth.tsx`), the single `onAuthStateChange` listener; `ProtectedRoute` only decides what to show — RLS protects the data.
 - Storage buckets remain private: public signing allows only active previews and free legacy originals, never premium original aliases; legacy protected originals require authenticated entitlement checks, and pack originals keep their authenticated access checks.
@@ -49,6 +49,8 @@ use the editor.
 - Library themes derive from active catalog content; polling refreshes published catalog data without software releases.
 
 - Verified Paddle events update subscription access atomically; the token-derived environment scopes all paid access, and manual Pro remains independent.
+- Subscription access additionally requires a future settled paid-through date; only validated transaction.completed periods extend it, never subscription status alone, so deferred payments cannot unlock unpaid renewals.
+- Checkout leaves methods, country and device eligibility to Paddle and accepts only existing subscription catalog IDs; payment method enablement is account configuration, not frontend buttons.
 - Art cache keys include identity and entitlement so changing accounts never restores another account's loaded image.
 - Export allowance uses a shared client constant and an atomic database function; keep both synchronized without resetting usage.
 - Platform-managed environment files contain only public configuration and must remain tracked for deployment; private credentials belong in the secret store, and the example contains names only.
