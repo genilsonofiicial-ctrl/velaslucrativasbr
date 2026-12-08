@@ -51,7 +51,7 @@ use the editor.
 - Library themes derive from active catalog content; polling refreshes published catalog data without software releases.
 
 - Verified Paddle events update subscription access atomically; the token-derived environment scopes all paid access, and manual Pro remains independent.
-- Subscription access additionally requires a future settled paid-through date; only validated transaction.completed periods extend it, never subscription status alone, so deferred payments cannot unlock unpaid renewals.
+- Subscription access: active/trialing grant; past_due only while settled paid_through is future; paused/canceled never; scheduled changes do not affect access until effective — mirrors the approved Paddle status rules.
 - Checkout leaves methods, country and device eligibility to Paddle and accepts only existing subscription catalog IDs; payment method enablement is account configuration, not frontend buttons.
 - Art cache keys include identity and entitlement so changing accounts never restores another account's loaded image.
 - Export allowance uses a shared client constant and an atomic database function; keep both synchronized without resetting usage.
