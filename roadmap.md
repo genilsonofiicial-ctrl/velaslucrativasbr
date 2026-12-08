@@ -1,5 +1,10 @@
 # Roadmap
 
+## Políticas públicas — dezembro de 2026
+- [x] Inspecionar cadastro, conta, projetos/arquivos, estatísticas, Paddle e configurações de publicação
+- [ ] Criar /politica-de-privacidade e /politica-de-reembolso com links preservados — aguardando prazo de retenção após encerramento informado pelo responsável
+- [ ] Verificar páginas e compilação sem publicar; indicar informações legais pendentes
+
 ## Termos de Serviço — dezembro de 2026
 - [x] Criar página pública /termos-de-servico com as 16 seções integrais e link no rodapé, preservando /termos
 - [x] Verificar acesso direto, atualização da página e link global sem login em celular/desktop; 9 testes de navegação e compilação automática aprovados; não publicado
