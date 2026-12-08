@@ -51,4 +51,4 @@ use the editor.
 - Verified Paddle events update subscription access atomically; the token-derived environment scopes all paid access, and manual Pro remains independent.
 - Art cache keys include identity and entitlement so changing accounts never restores another account's loaded image.
 - Export allowance uses a shared client constant and an atomic database function; keep both synchronized without resetting usage.
-- Real environment files stay local and untracked; only a value-free example is committed to preserve configuration without exposing credentials.
+- Platform-managed environment files contain only public configuration and must remain tracked for deployment; private credentials belong in the secret store, and the example contains names only.

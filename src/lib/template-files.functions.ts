@@ -21,8 +21,7 @@ export const getTemplateFileUrls = createServerFn({ method: "POST" })
         .from("template_images")
         .select("thumb_path, templates!inner(is_active)")
         .eq("is_active", true)
-        .eq("templates.is_active", true)
-        .in("thumb_path", paths),
+        .eq("templates.is_active", true),
     ]);
     if (tpl.error || imgs.error) throw new Error("Não foi possível carregar as imagens.");
     const allowed = publicTemplatePaths(tpl.data ?? [], (imgs.data ?? []).map(r => r.thumb_path), paths);

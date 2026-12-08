@@ -43,8 +43,11 @@ async function withUrls(rows: (TemplateRow & { template_images: PackImageRow[] |
       if (error) throw new Error("Não foi possível carregar as imagens.");
       for (const s of data ?? []) if (s.path && s.signedUrl) urls.set(s.path, s.signedUrl);
     } else {
-      const signed = await getTemplateFileUrls({ data: { paths: list } });
-      for (const [k, v] of Object.entries(signed)) urls.set(k, v);
+      // Keep the server request bound without breaking larger existing catalogs.
+      for (let offset = 0; offset < list.length; offset += 400) {
+        const signed = await getTemplateFileUrls({ data: { paths: list.slice(offset, offset + 400) } });
+        for (const [k, v] of Object.entries(signed)) urls.set(k, v);
+      }
     }
   }
   return rows.map(({ template_images, ...r }) => {
