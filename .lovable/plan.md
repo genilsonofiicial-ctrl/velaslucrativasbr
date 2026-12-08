@@ -2,7 +2,7 @@
 
 ## O que mudou nesta revisão
 - A folha múltipla tem downloads ilimitados: não chama `authorizeExport` e não consome as 15 exportações gratuitas.
-- O botão "Baixar folha (PDF)" baixa direto, sem paywall. No celular continua o segundo toque, que é necessário para o arquivo ser salvo.
+- O botão "Baixar folha (PDF)" baixa sem cobrança e sem desconto de exportação, mantendo o login exigido hoje pelo StepExport. No celular continua o segundo toque, que é necessário para o arquivo ser salvo.
 - O botão "Baixar PDF" atual e sua cobrança continuam iguais.
 - O bloco recebe só a função de entrega do arquivo, sem a de autorização.
 
@@ -49,7 +49,7 @@ Recebe `{ artCanvas, artW, artH, sheet, printerMarginCm, cutMarks, layout, fille
 - Prévia em escala (SVG com viewBox em cm): folha, área útil tracejada e encaixes em linha fina; encaixes preenchidos mostram uma miniatura de baixa resolução da arte atual.
 - Todos começam preenchidos. Clicar num encaixe (botão acessível com aria-pressed) esvazia ou preenche. Botão outline "Preencher todos" e contador "X de Y encaixes usados".
 - O estado dos encaixes volta a "todos preenchidos" quando mudam as medidas, a folha ou a margem.
-- "Baixar folha (PDF)" (gold): o PDF é preparado antes do clique, como o atual (canvas com dpi limitado por MAX_PIXELS). O botão fica desativado com 0 encaixes usados e baixa direto, sem login nem cobrança; no celular, um segundo toque salva o arquivo. Registra o evento `export_sheet_pdf` com `track()` só para estatística, sem efeito na franquia.
+- "Baixar folha (PDF)" (gold): o PDF é preparado antes do clique, como o atual (canvas com dpi limitado por MAX_PIXELS). O botão fica desativado com 0 encaixes usados e mantém o mesmo requisito de login do download atual (hoje `exportFile` não baixa sem usuário conectado), mas sem cobrança e sem desconto de exportação; no celular, um segundo toque salva o arquivo. Registra o evento `export_sheet_pdf` com `track()` só para estatística, sem efeito na franquia.
 
 ## Riscos
 - Memória no celular: um canvas extra do mesmo tamanho do atual; a prévia usa só uma miniatura.
