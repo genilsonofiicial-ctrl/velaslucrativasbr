@@ -12,7 +12,7 @@ export function SiteFooter() {
             sempre um teste antes de produzir em quantidade.
           </span>
         </p>
-        <div className="min-w-0 space-y-2 md:max-w-sm"><p className="font-display text-primary">Stúdio Velas Lucrativas</p><nav className="flex flex-wrap gap-3 text-sm [&_a]:underline [&_a]:underline-offset-4" aria-label="Informações legais"><Link to="/planos">Planos</Link><Link to="/termos-de-servico">Termos de Serviço</Link><Link to="/privacidade">Privacidade</Link><a href="mailto:Contato@ideiaslucrativaslab.com.br">Contato</a></nav></div>
+        <div className="min-w-0 space-y-2 md:max-w-sm"><p className="font-display text-primary">Stúdio Velas Lucrativas</p><nav className="flex flex-wrap gap-3 text-sm [&_a]:underline [&_a]:underline-offset-4" aria-label="Informações legais"><Link to="/planos">Planos</Link><Link to="/termos-de-servico">Termos de Serviço</Link><Link to="/privacidade">Privacidade</Link><Link to="/politica-de-privacidade">Política de Privacidade</Link><Link to="/politica-de-reembolso">Política de Reembolso</Link><a href="mailto:Contato@ideiaslucrativaslab.com.br">Contato</a></nav></div>
       </div>
     </footer>
   );

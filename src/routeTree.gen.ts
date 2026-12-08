@@ -17,6 +17,8 @@ import { Route as EstudioRouteImport } from './routes/estudio'
 import { Route as GuiaRouteImport } from './routes/guia'
 import { Route as McpRouteImport } from './routes/mcp'
 import { Route as PlanosRouteImport } from './routes/planos'
+import { Route as PoliticaDePrivacidadeRouteImport } from './routes/politica-de-privacidade'
+import { Route as PoliticaDeReembolsoRouteImport } from './routes/politica-de-reembolso'
 import { Route as PrivacidadeRouteImport } from './routes/privacidade'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as TermosRouteImport } from './routes/termos'
@@ -73,6 +75,16 @@ const McpRoute = McpRouteImport.update({
 const PlanosRoute = PlanosRouteImport.update({
   id: '/planos',
   path: '/planos',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PoliticaDePrivacidadeRoute = PoliticaDePrivacidadeRouteImport.update({
+  id: '/politica-de-privacidade',
+  path: '/politica-de-privacidade',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PoliticaDeReembolsoRoute = PoliticaDeReembolsoRouteImport.update({
+  id: '/politica-de-reembolso',
+  path: '/politica-de-reembolso',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PrivacidadeRoute = PrivacidadeRouteImport.update({
@@ -181,6 +193,8 @@ export interface FileRoutesByFullPath {
   '/guia': typeof GuiaRoute
   '/mcp': typeof McpRoute
   '/planos': typeof PlanosRoute
+  '/politica-de-privacidade': typeof PoliticaDePrivacidadeRoute
+  '/politica-de-reembolso': typeof PoliticaDeReembolsoRoute
   '/privacidade': typeof PrivacidadeRoute
   '/reset-password': typeof ResetPasswordRoute
   '/termos': typeof TermosRoute
@@ -208,6 +222,8 @@ export interface FileRoutesByTo {
   '/guia': typeof GuiaRoute
   '/mcp': typeof McpRoute
   '/planos': typeof PlanosRoute
+  '/politica-de-privacidade': typeof PoliticaDePrivacidadeRoute
+  '/politica-de-reembolso': typeof PoliticaDeReembolsoRoute
   '/privacidade': typeof PrivacidadeRoute
   '/reset-password': typeof ResetPasswordRoute
   '/termos': typeof TermosRoute
@@ -236,6 +252,8 @@ export interface FileRoutesById {
   '/guia': typeof GuiaRoute
   '/mcp': typeof McpRoute
   '/planos': typeof PlanosRoute
+  '/politica-de-privacidade': typeof PoliticaDePrivacidadeRoute
+  '/politica-de-reembolso': typeof PoliticaDeReembolsoRoute
   '/privacidade': typeof PrivacidadeRoute
   '/reset-password': typeof ResetPasswordRoute
   '/termos': typeof TermosRoute
@@ -265,6 +283,8 @@ export interface FileRouteTypes {
     | '/guia'
     | '/mcp'
     | '/planos'
+    | '/politica-de-privacidade'
+    | '/politica-de-reembolso'
     | '/privacidade'
     | '/reset-password'
     | '/termos'
@@ -292,6 +312,8 @@ export interface FileRouteTypes {
     | '/guia'
     | '/mcp'
     | '/planos'
+    | '/politica-de-privacidade'
+    | '/politica-de-reembolso'
     | '/privacidade'
     | '/reset-password'
     | '/termos'
@@ -319,6 +341,8 @@ export interface FileRouteTypes {
     | '/guia'
     | '/mcp'
     | '/planos'
+    | '/politica-de-privacidade'
+    | '/politica-de-reembolso'
     | '/privacidade'
     | '/reset-password'
     | '/termos'
@@ -348,6 +372,8 @@ export interface RootRouteChildren {
   GuiaRoute: typeof GuiaRoute
   McpRoute: typeof McpRoute
   PlanosRoute: typeof PlanosRoute
+  PoliticaDePrivacidadeRoute: typeof PoliticaDePrivacidadeRoute
+  PoliticaDeReembolsoRoute: typeof PoliticaDeReembolsoRoute
   PrivacidadeRoute: typeof PrivacidadeRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   TermosRoute: typeof TermosRoute
@@ -414,6 +440,20 @@ declare module '@tanstack/react-router' {
       path: '/planos'
       fullPath: '/planos'
       preLoaderRoute: typeof PlanosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/politica-de-privacidade': {
+      id: '/politica-de-privacidade'
+      path: '/politica-de-privacidade'
+      fullPath: '/politica-de-privacidade'
+      preLoaderRoute: typeof PoliticaDePrivacidadeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/politica-de-reembolso': {
+      id: '/politica-de-reembolso'
+      path: '/politica-de-reembolso'
+      fullPath: '/politica-de-reembolso'
+      preLoaderRoute: typeof PoliticaDeReembolsoRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/privacidade': {
@@ -592,6 +632,8 @@ const rootRouteChildren: RootRouteChildren = {
   GuiaRoute: GuiaRoute,
   McpRoute: McpRoute,
   PlanosRoute: PlanosRoute,
+  PoliticaDePrivacidadeRoute: PoliticaDePrivacidadeRoute,
+  PoliticaDeReembolsoRoute: PoliticaDeReembolsoRoute,
   PrivacidadeRoute: PrivacidadeRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   TermosRoute: TermosRoute,

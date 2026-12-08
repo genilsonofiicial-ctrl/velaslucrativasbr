@@ -1,9 +1,11 @@
 # Roadmap
 
 ## Políticas públicas — dezembro de 2026
+- [x] Aplicar integralmente o texto de reembolso enviado pelo usuário na página existente, sem novas funcionalidades; preservar referência complementar Paddle
 - [x] Inspecionar cadastro, conta, projetos/arquivos, estatísticas, Paddle e configurações de publicação
-- [ ] Criar /politica-de-privacidade e /politica-de-reembolso com links preservados — aguardando prazo de retenção após encerramento informado pelo responsável
-- [ ] Verificar páginas e compilação sem publicar; indicar informações legais pendentes
+- [x] Criar /politica-de-privacidade e /politica-de-reembolso com links preservados; prazo informado de 48 horas, sem inventar exclusão automática
+- [x] Verificar acesso direto/refresh e rodapé no celular/desktop, 11 testes de rotas e compilação aprovados; sem publicação
+- [ ] Confirmar bases legais dos registros de uso, retenção financeira/atendimento/backups e procedimento operacional de exclusão em 48 horas — dependem da responsável; páginas não certificam adequação jurídica nem aprovação Paddle
 
 ## Termos de Serviço — dezembro de 2026
 - [x] Criar página pública /termos-de-servico com as 16 seções integrais e link no rodapé, preservando /termos

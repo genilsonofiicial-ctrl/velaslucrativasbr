@@ -38,6 +38,7 @@ use the editor.
 - Storage buckets remain private: public signing allows only active previews and free legacy originals, never premium original aliases; legacy protected originals require authenticated entitlement checks, and pack originals keep their authenticated access checks.
 - Layout chrome (header, mobile bottom nav, footer) is mounted once in `src/routes/__root.tsx`; nav items come from `src/components/layout/nav-items.ts`.
 - Public service terms live in the top-level `/termos-de-servico` file route linked by the global footer; preserve `/termos` so existing public links remain valid.
+- Public privacy and refund policies use top-level `/politica-de-privacidade` and `/politica-de-reembolso` routes; preserve the legacy privacy URL and footer links so existing navigation stays valid.
 - Candle math lives in pure `src/lib/candle.ts` (tested in `src/test/candle.test.ts`); UI never re-implements formulas, it rounds only for display via `formatCm`.
 - Studio state is one Zustand store (`src/stores/studio.ts`) persisted to localStorage with `skipHydration`, rehydrated once in `__root.tsx` to avoid SSR mismatches; image blobs/object URLs are never persisted.
 - Art placement math (`placement`/`drawArt` in `src/lib/art-render.ts`) is shared by the flat preview, cylinder preview, PNG and PDF so exports match the preview exactly.

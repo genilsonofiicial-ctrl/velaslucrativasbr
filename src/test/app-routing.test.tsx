@@ -30,6 +30,13 @@ describe("App routing", () => {
     expect(matches.map((match) => match.routeId)).not.toContain("/_authenticated");
   });
 
+  it.each(["/politica-de-privacidade", "/politica-de-reembolso"])("keeps %s public at its exact URL", (path) => {
+    const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
+    const matches = router.matchRoutes(path);
+    expect(matches.at(-1)?.routeId).toBe(path);
+    expect(matches.map((match) => match.routeId)).not.toContain("/_authenticated");
+  });
+
   it("keeps Minhas velas and Admin behind the sign-in gate", () => {
     const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
     for (const path of ["/minhas-velas", "/admin"]) {
