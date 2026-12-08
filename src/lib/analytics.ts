@@ -9,6 +9,7 @@ export type EventName =
   | "custom_image_uploaded"
   | "export_pdf"
   | "export_png"
+  | "export_sheet_pdf"
   | "canva_clicked"
   | "project_saved"
   | "paywall_seen"

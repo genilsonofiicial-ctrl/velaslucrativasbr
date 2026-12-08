@@ -7,6 +7,7 @@ import {
   cmToPx,
   effectiveDpi,
   formatCm,
+  layoutSheet,
   parseDecimal,
   round2,
 } from "@/lib/candle";
@@ -93,5 +94,54 @@ describe("helpers", () => {
   });
   it("effective DPI = pixels ÷ inches", () => {
     expect(effectiveDpi(1500, 25.4)).toBe(150);
+  });
+});
+
+describe("layoutSheet", () => {
+  it("cabe exatamente 1 quando a arte ocupa a área útil", () => {
+    const l = layoutSheet(19, 27.7, "A4", 1);
+    expect(l.count).toBe(1);
+    expect(l.orientation).toBe("portrait");
+  });
+  it("encaixa várias cópias com espaçamento de 0,3 cm", () => {
+    // área útil 19 × 27,7: (19+0,3)/(6+0,3)=3 colunas, (27,7+0,3)/(8+0,3)=3 linhas
+    const l = layoutSheet(6, 8, "A4", 1);
+    expect(l.count).toBe(9);
+    expect(l.slots).toHaveLength(9);
+  });
+  it("gira a arte quando cabe mais", () => {
+    const l = layoutSheet(25, 4, "A4", 1);
+    expect(l.count).toBe(4);
+    expect(l.orientation).toBe("portrait");
+    expect(l.rotated).toBe(true);
+  });
+  it("encaixa arte mais larga que a folha em pé girando-a", () => {
+    const l = layoutSheet(26, 10, "A4", 1);
+    expect(l.count).toBe(1);
+    expect(l.rotated).toBe(true);
+  });
+  it("usa as medidas da folha Carta", () => {
+    expect(layoutSheet(19.59, 25.94, "LETTER", 1).count).toBe(1);
+    expect(layoutSheet(19.6, 25.94, "LETTER", 1).count).toBe(0);
+  });
+  it("retorna 0 quando a arte é maior que a folha", () => {
+    expect(layoutSheet(40, 30, "A4", 1)).toMatchObject({ count: 0, slots: [] });
+  });
+  it("mantém os encaixes dentro da área útil e sem sobreposição", () => {
+    const l = layoutSheet(5, 7, "A4", 1);
+    const pageW = l.orientation === "portrait" ? 21 : 29.7;
+    const pageH = l.orientation === "portrait" ? 29.7 : 21;
+    for (const s of l.slots) {
+      expect(s.x).toBeGreaterThanOrEqual(1 - 1e-9);
+      expect(s.y).toBeGreaterThanOrEqual(1 - 1e-9);
+      expect(s.x + s.w).toBeLessThanOrEqual(pageW - 1 + 1e-9);
+      expect(s.y + s.h).toBeLessThanOrEqual(pageH - 1 + 1e-9);
+    }
+    for (let i = 0; i < l.slots.length; i++)
+      for (let j = i + 1; j < l.slots.length; j++) {
+        const a = l.slots[i]!, b = l.slots[j]!;
+        const overlap = a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+        expect(overlap).toBe(false);
+      }
   });
 });

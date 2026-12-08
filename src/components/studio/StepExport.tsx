@@ -37,6 +37,7 @@ import { parseStudioInputs, useCandleCalc, useStudio } from "@/stores/studio";
 import { CanvaDialog } from "./CanvaDialog";
 import { PaywallDialog, type PaywallReason } from "./PaywallDialog";
 import { SurveyDialog } from "./SurveyDialog";
+import { SheetLayoutBlock } from "./SheetLayoutBlock";
 
 const CHECKLIST = [
   "Impressora jato de tinta?",
@@ -295,6 +296,21 @@ export function StepExport() {
               </Label>
             </div>
           </div>
+
+          {art.image && (
+            <SheetLayoutBlock
+              image={art.image}
+              transform={transform}
+              artW={result.artWidth}
+              artH={result.artHeight}
+              sheet={inputs.sheet}
+              printerMarginCm={parsed.input.printerMarginCm ?? 1}
+              cutMarks={cutMarks}
+              canDownload={!!user}
+              filename={`${baseName}-folha-${inputs.sheet.toLowerCase()}.pdf`}
+              onDownloaded={() => void track("export_sheet_pdf", eventProps)}
+            />
+          )}
 
           <div className="rounded-2xl border-2 border-border p-4">
             <div className="flex flex-wrap items-center justify-between gap-3">

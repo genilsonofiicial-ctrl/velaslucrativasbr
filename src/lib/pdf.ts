@@ -1,4 +1,4 @@
-import { formatCm, type Orientation, type Sheet } from "@/lib/candle";
+import { formatCm, type Orientation, type Sheet, type SheetLayout } from "@/lib/candle";
 
 export const CALIBRATION_CAPTION =
   "Confira com uma régua: deve medir 5 cm. Se não medir, imprima em 100% / tamanho real, sem 'ajustar à página'";
@@ -88,5 +88,102 @@ export async function buildPrintPdf(o: PdfOptions): Promise<Blob> {
     );
   }
 
+  return doc.output("blob");
+}
+
+interface SheetPdfOptions {
+  artCanvas: HTMLCanvasElement;
+  artW: number;
+  artH: number;
+  sheet: Sheet;
+  printerMarginCm: number;
+  cutMarks: boolean;
+  layout: SheetLayout;
+  filled: boolean[];
+}
+
+function rotateCanvas90(src: HTMLCanvasElement): HTMLCanvasElement {
+  const c = document.createElement("canvas");
+  c.width = src.height;
+  c.height = src.width;
+  const ctx = c.getContext("2d");
+  if (!ctx) throw new Error("Falha ao girar a arte.");
+  ctx.translate(c.width, 0);
+  ctx.rotate(Math.PI / 2);
+  ctx.drawImage(src, 0, 0);
+  return c;
+}
+
+/** Folha com várias cópias da arte nos encaixes de layoutSheet, em tamanho real. */
+export async function buildSheetPdf(o: SheetPdfOptions): Promise<Blob> {
+  const { jsPDF } = await import("jspdf");
+  const fmt = o.sheet === "A4" ? "a4" : "letter";
+  const orientation = o.layout.orientation;
+  const doc = new jsPDF({ unit: "cm", format: fmt, orientation, compress: true });
+  const pageW = doc.internal.pageSize.getWidth();
+  const pageH = doc.internal.pageSize.getHeight();
+  const pm = o.printerMarginCm;
+  const usable = { x: pm, y: pm, w: pageW - 2 * pm, h: pageH - 2 * pm };
+  const canvas = o.layout.rotated ? rotateCanvas90(o.artCanvas) : o.artCanvas;
+  const data = canvas.toDataURL("image/jpeg", 0.92);
+  o.layout.slots.forEach((s, i) => {
+    if (o.filled[i]) doc.addImage(data, "JPEG", s.x, s.y, s.w, s.h, "arte", "FAST");
+  });
+
+  const slots = o.layout.slots;
+  const minX = Math.min(...slots.map((s) => s.x));
+  const minY = Math.min(...slots.map((s) => s.y));
+  const maxX = Math.max(...slots.map((s) => s.x + s.w));
+  const maxY = Math.max(...slots.map((s) => s.y + s.h));
+  if (o.cutMarks && slots.length) {
+    doc.setDrawColor(140);
+    doc.setLineWidth(0.01);
+    const gap = 0.15;
+    const len = Math.min(0.5, Math.max(0, pm - gap - 0.05));
+    if (len > 0) {
+      const xs = [...new Set(slots.flatMap((s) => [s.x, s.x + s.w]))];
+      const ys = [...new Set(slots.flatMap((s) => [s.y, s.y + s.h]))];
+      for (const x of xs) {
+        doc.line(x, minY - gap, x, minY - gap - len);
+        doc.line(x, maxY + gap, x, maxY + gap + len);
+      }
+      for (const y of ys) {
+        doc.line(minX - gap, y, minX - gap - len, y);
+        doc.line(maxX + gap, y, maxX + gap + len, y);
+      }
+    }
+  }
+
+  const sq = 5;
+  doc.setFontSize(8);
+  doc.setTextColor(60);
+  const drawSquare = (x: number, y: number, captionX: number, captionY: number, captionW: number) => {
+    doc.setDrawColor(0);
+    doc.setLineWidth(0.02);
+    doc.rect(x, y, sq, sq);
+    doc.text(doc.splitTextToSize(CALIBRATION_CAPTION, captionW), captionX, captionY);
+  };
+  if (minY - usable.y - 0.8 >= sq + 0.2 && usable.w >= sq + 4) {
+    drawSquare(usable.x, usable.y, usable.x + sq + 0.4, usable.y + 0.4, usable.w - sq - 0.4);
+  } else {
+    doc.setFontSize(7);
+    doc.text("A página 2 tem o quadrado de calibração.", pageW / 2, pageH - pm / 2 - 0.25, { align: "center" });
+    doc.addPage(fmt, orientation);
+    doc.setFontSize(10);
+    drawSquare(usable.x, usable.y, usable.x, usable.y + sq + 0.6, Math.min(usable.w, 14));
+  }
+
+  const pages = doc.getNumberOfPages();
+  for (let i = 1; i <= pages; i++) {
+    doc.setPage(i);
+    doc.setFontSize(7);
+    doc.setTextColor(120);
+    doc.text(
+      `Stúdio Velas Lucrativas · arte ${formatCm(o.artW)} × ${formatCm(o.artH)} cm · imprima em tamanho real (100%)`,
+      pageW / 2,
+      pageH - Math.max(0.3, pm / 2 - 0.1),
+      { align: "center" },
+    );
+  }
   return doc.output("blob");
 }

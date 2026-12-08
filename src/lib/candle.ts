@@ -178,3 +178,43 @@ export function effectiveDpi(pixels: number, artWidthCm: number): number {
 
 export const LOW_DPI_THRESHOLD = 150;
 export const MSG_LOW_DPI = "Esta imagem pode sair borrada na impressão";
+
+export interface SheetSlot { x: number; y: number; w: number; h: number }
+export interface SheetLayout {
+  count: number;
+  orientation: Orientation;
+  rotated: boolean;
+  cols: number;
+  rows: number;
+  slots: SheetSlot[];
+}
+
+/** Encaixa várias cópias da arte na folha (cm). Testa folha em pé/deitada × arte normal/girada. */
+export function layoutSheet(artW: number, artH: number, sheet: Sheet, printerMarginCm: number, gapCm = 0.3): SheetLayout {
+  const eps = 1e-9;
+  const s = SHEETS[sheet];
+  let best: SheetLayout = { count: 0, orientation: "portrait", rotated: false, cols: 0, rows: 0, slots: [] };
+  if (!(artW > 0) || !(artH > 0)) return best;
+  for (const orientation of ["portrait", "landscape"] as const) {
+    const pageW = orientation === "portrait" ? s.w : s.h;
+    const pageH = orientation === "portrait" ? s.h : s.w;
+    const uw = pageW - 2 * printerMarginCm;
+    const uh = pageH - 2 * printerMarginCm;
+    if (uw <= 0 || uh <= 0) continue;
+    for (const rotated of [false, true]) {
+      const w = rotated ? artH : artW;
+      const h = rotated ? artW : artH;
+      const cols = Math.max(0, Math.floor((uw + gapCm + eps) / (w + gapCm)));
+      const rows = Math.max(0, Math.floor((uh + gapCm + eps) / (h + gapCm)));
+      const count = cols * rows;
+      if (count <= best.count) continue;
+      const x0 = printerMarginCm + (uw - (cols * w + (cols - 1) * gapCm)) / 2;
+      const y0 = printerMarginCm + (uh - (rows * h + (rows - 1) * gapCm)) / 2;
+      const slots: SheetSlot[] = [];
+      for (let r = 0; r < rows; r++)
+        for (let c = 0; c < cols; c++) slots.push({ x: x0 + c * (w + gapCm), y: y0 + r * (h + gapCm), w, h });
+      best = { count, orientation, rotated, cols, rows, slots };
+    }
+  }
+  return best;
+}
