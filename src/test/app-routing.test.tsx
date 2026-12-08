@@ -23,6 +23,13 @@ describe("App routing", () => {
     },
   );
 
+  it("keeps /termos-de-servico public at its exact URL", () => {
+    const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
+    const matches = router.matchRoutes("/termos-de-servico");
+    expect(matches.at(-1)?.routeId).toBe("/termos-de-servico");
+    expect(matches.map((match) => match.routeId)).not.toContain("/_authenticated");
+  });
+
   it("keeps Minhas velas and Admin behind the sign-in gate", () => {
     const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
     for (const path of ["/minhas-velas", "/admin"]) {

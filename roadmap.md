@@ -1,5 +1,9 @@
 # Roadmap
 
+## Termos de Serviço — dezembro de 2026
+- [x] Criar página pública /termos-de-servico com as 16 seções integrais e link no rodapé, preservando /termos
+- [x] Verificar acesso direto, atualização da página e link global sem login em celular/desktop; 9 testes de navegação e compilação automática aprovados; não publicado
+
 ## Checkout inteligente — dezembro de 2026
 - [x] Revisar integração e catálogo Paddle; consultar documentação oficial de Pix e métodos elegíveis
 - [x] Preservar checkout automático sem lista fixa de métodos; documentar limitações externas
