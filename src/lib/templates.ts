@@ -86,7 +86,6 @@ export const activeTemplatesQuery = queryOptions({
   queryKey: ["templates", "active"],
   queryFn: fetchActiveTemplates,
   staleTime: 60 * 1000,
-  refetchInterval: 60 * 1000,
 });
 
 export const allTemplatesQuery = queryOptions({

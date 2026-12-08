@@ -48,7 +48,8 @@ use the editor.
 - Usage events go through `track()` in `src/lib/analytics.ts`, which never throws and stores an anonymous session id in localStorage.
 - Agent integrations live in `src/lib/mcp/` with OAuth caller-scoped clients; browser WebMCP tools stay in their owning components and share UI actions so external access follows the same RLS and permissions.
 - Favorites reference individual catalog images and are protected by owner-scoped RLS; saved projects retain both pack and image references so reopening restores the original art.
-- Library themes derive from active catalog content; polling refreshes published catalog data without software releases.
+- Library themes derive from active catalog content; use query invalidation and normal stale-query refreshes, not interval polling, to avoid repeatedly signing and downloading previews.
+- New pack thumbnails and covers share the browser WebP encoder, capped at 480 px on the longest side and 50 KiB; originals remain unchanged to preserve print quality.
 
 - Verified Paddle events update subscription access atomically; the token-derived environment scopes all paid access, and manual Pro remains independent.
 - Subscription access: active/trialing grant; past_due only while settled paid_through is future; paused/canceled never; scheduled changes do not affect access until effective — mirrors the approved Paddle status rules.

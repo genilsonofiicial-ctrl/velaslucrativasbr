@@ -1,5 +1,9 @@
 # Roadmap
 
+## Redução de tráfego da biblioteca
+- [x] Remover atualização automática a cada minuto e reduzir novas miniaturas/capas para até 50 KiB sem alterar originais ou arquivos já armazenados
+- [x] Compressão verificada em Chromium (imagens grandes: cerca de 44 KB; pequena: 6,6 KB), diff sem erros e compilação aprovada; não publicado
+
 ## Políticas públicas — dezembro de 2026
 - [x] Aplicar integralmente o texto de reembolso enviado pelo usuário na página existente, sem novas funcionalidades; preservar referência complementar Paddle
 - [x] Inspecionar cadastro, conta, projetos/arquivos, estatísticas, Paddle e configurações de publicação
