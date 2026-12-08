@@ -1,5 +1,13 @@
 # Roadmap
 
+## Auditoria de segurança — dezembro de 2026
+- [ ] Restringir originais premium sem bloquear capas, miniaturas e modelos gratuitos
+- [ ] Restringir consultas de papéis de terceiros preservando administradores e RLS
+- [ ] Retirar ambientes reais do versionamento, manter exemplo e inspecionar histórico
+- [ ] Auditar os quatro buckets e corrigir somente permissões inadequadas confirmadas
+- [ ] Aumentar a franquia para 15 exportações sem zerar usos existentes
+- [ ] Executar testes de segurança e regressão; relatar limites e ações manuais
+
 ## Evolução SaaS — implementação aprovada
 - [x] Diagnosticar editor, projetos, biblioteca, regras atuais e situação dos pagamentos
 - [x] Aprovar diagnóstico e decisões de transição do limite gratuito
